@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block title %}Chat — Operin UI{% endblock %}
+
+{% block content %}
+<div class="chat-layout {% if mobile_open_room %}mobile-room-open{% endif %}" id="chatLayout">
+  {# Panel Kiri: Daftar Percakapan, Pencarian, & Filter (PRD 3.7.1–3) #}
+  <aside class="chat-sidebar">
+    <div class="chat-sidebar-head">
+      <h1 class="page-title" style="font-size:22px;margin-bottom:12px;">Chat</h1>
+      <input type="text"
+             id="chatSearchInput"
+             class="form-control form-control-pill"
+             placeholder="Cari nama atau barang">
+      <div class="chat-filter-pills">
+        <button type="button" class="chat-filter-btn active" data-chat-filter="all">Semua</button>
+        <button type="button" class="chat-filter-btn" data-chat-filter="beli">Beli</button>
+        <button type="button" class="chat-filter-btn" data-chat-filter="jual">Jual</button>
+      </div>
+    </div>
+
+    <div class="chat-conv-list" id="chatConvList">
+      {% if conversations %}
+        {% for conv in conversations %}
+          <a href="{{ url_for('chat.chat_index', conv=conv.id) }}"
+             class="chat-conv-item {% if active_conv and active_conv.id == conv.id %}active{% endif %}"
+             data-conv-id="{{ conv.id }}"
+             data-conv-role="{{ conv.role }}"
+             data-conv-search="{{ (conv.partner_name ~ ' ' ~ conv.product_title) | lower }}">
+            <span class="avatar" style="width:42px;height:42px;background:{{ conv.partner_color }};">
+              {{ conv.partner_name | initials }}
+            </span>
+            <div class="chat-conv-meta">
+              <div class="chat-conv-top">
+                <span class="chat-conv-name">{{ conv.partner_name }}</span>
+                <span class="chat-conv-time" data-conv-time="{{ conv.id }}">{{ conv.last_time }}</span>
+              </div>
+              <div class="chat-conv-snippet" data-conv-snippet="{{ conv.id }}">{{ conv.last_snippet }}</div>
+              <div class="chat-conv-product">{{ conv.product_title }}</div>
+            </div>
+          </a>
+        {% endfor %}
+      {% else %}
+        <div style="padding:32px 16px;text-align:center;color:var(--text-secondary);font-size:13px;">
+          Belum ada percakapan. Mulai chat penjual dari halaman Detail Produk.
+        </div>
+      {% endif %}
+    </div>
+  </aside>
+
+  {# Panel Kanan: Ruang Percakapan (PRD 3.7.4–8) #}
+  <section class="chat-room">
+    {% if active_conv %}
+      <div class="chat-room-head">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <a href="{{ url_for('chat.chat_index') }}" class="btn-back-circle" style="width:34px;height:34px;" aria-label="Kembali ke daftar chat">
+            <i class="ph ph-arrow-left"></i>
+          </a>
+          <span class="avatar" style="width:40px;height:40px;background:{{ active_conv.partner_color }};">
+            {{ active_conv.partner_name | initials }}
+          </span>
+          <div>
+            <div style="font-weight:700;font-size:15px;">{{ active_conv.partner_name }}</div>
+            <div style="font-size:12px;color:var(--text-secondary);">Aktif sekarang</div>
+          </div>
+        </div>
+
+        <a href="{{ url_for('profile.profil_penjual', seller_id=active_conv.partner_id, conv=active_conv.id) }}"
+           class="btn btn-outline btn-sm">
+          Profil Penjual
+        </a>
+      </div>
+
+      <div class="chat-room-messages" id="chatMessagesContainer">
+        {# Kartu Konteks Produk yang Dibicarakan #}
+        {% if active_conv.product_id %}
+          <a href="{{ url_for('products.detail_produk', product_id=active_conv.product_id) }}" class="chat-product-context">
+            {% if active_conv.product_image %}
+              <img src="{{ active_conv.product_image }}" alt="{{ active_conv.product_title }}">
+            {% endif %}
+            <div>
+              <div style="font-weight:700;font-size:13px;">{{ active_conv.product_title }}</div>
+              <div style="font-size:12px;color:var(--text-secondary);">{{ active_conv.product_price | rupiah }} &bull; {{ active_conv.product_condition }}</div>
+            </div>
+          </a>
+        {% endif %}
+
+        <div class="chat-date-divider">Hari Ini</div>
+
+        {% for msg in active_messages %}
+          {% set is_mine = msg.sender_id == current_user.id %}
+          <div class="chat-bubble {% if is_mine %}chat-bubble-out{% else %}chat-bubble-in{% endif %}">
+            <span>{{ msg.body }}</span>
+            <span class="chat-bubble-time">{{ msg.sent_time }}</span>
+          </div>
+        {% endfor %}
+      </div>
+
+      <form class="chat-input-bar" id="chatSendForm" data-conv-id="{{ active_conv.id }}">
+        <input type="text"
+               id="chatMessageInput"
+               class="form-control form-control-pill"
+               placeholder="Tulis pesan..."
+               autocomplete="off"
+               required>
+        <button type="submit" class="chat-send-btn" aria-label="Kirim pesan">
+          <i class="ph-fill ph-paper-plane-right"></i>
+        </button>
+      </form>
+    {% else %}
+      <div style="margin:auto;text-align:center;padding:32px;color:var(--text-secondary);">
+        <i class="ph ph-chat-circle-dots" style="font-size:40px;margin-bottom:8px;"></i>
+        <p>Pilih percakapan untuk mulai mengirim pesan.</p>
+      </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/chat.js') }}"></script>
+{% endblock %}

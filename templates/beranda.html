@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% from "components/product_card.html" import render_product_card %}
+{% from "components/mascot_logo.html" import biawak_svg %}
+
+{% block title %}Beranda — Operin UI{% endblock %}
+
+{% block content %}
+{# a. Hero Section Hijau #2D6A4F (PRD 3.1.a & beranda.png) #}
+<section class="hero-banner">
+  <div>
+    <h1>Jual Beli Barang Khusus Mahasiswa UI</h1>
+    <p>Barang berkualitas, harga terjangkau, langsung dari sesama mahasiswa.</p>
+    <a href="{{ url_for('products.jelajah') }}" class="btn btn-hero btn-lg">Cari Sekarang</a>
+  </div>
+
+  <div class="hero-visual-box">
+    {{ biawak_svg(180, 114) }}
+    <div style="margin-top:8px;font-size:13px;font-weight:600;color:rgba(255,255,255,0.92);">
+      COD Aman di Kampus UI &bull; Verifikasi Civitas UI
+    </div>
+    <div style="font-size:12px;color:rgba(255,255,255,0.75);margin-top:2px;">
+      Fasilkom &bull; FISIP &bull; Balairung &bull; Perpusat &bull; Asrama UI
+    </div>
+  </div>
+</section>
+
+{# b. Rekomendasi Untukmu (Rule-Based Activity Scoring, PRD 3.1.b & Bagian 10) #}
+<section class="section-block">
+  <div class="section-head">
+    <div class="section-title-row">
+      <h2 class="section-title">Rekomendasi Untukmu</h2>
+      <span class="badge-ai" title="Dihitung otomatis dari riwayat lihat, wishlist, kategori, dan pencarian kamu (rule-based scoring)">
+        AI RECOMMEND
+      </span>
+      <span style="font-size:12px;color:var(--text-secondary);">Berbasis skor aktivitas</span>
+    </div>
+    <a href="{{ url_for('products.jelajah') }}" class="section-link">Lihat semua</a>
+  </div>
+
+  <div class="product-grid-4">
+    {% for product in recommended_products %}
+      {{ render_product_card(product, wishlist_product_ids) }}
+    {% endfor %}
+  </div>
+</section>
+
+{# c. Kategori Pilihan (PRD 3.1.c) #}
+<section class="section-block">
+  <div class="section-head">
+    <h2 class="section-title">Kategori Pilihan</h2>
+  </div>
+
+  <div class="category-strip">
+    <a href="{{ url_for('products.beranda', kategori='Semua') }}#semua-produk"
+       class="category-item {% if selected_category == 'Semua' %}active{% endif %}">
+      <span class="category-circle"><i class="ph ph-squares-four"></i></span>
+      <span class="category-label">Semua</span>
+    </a>
+
+    {% for cat in CATEGORIES %}
+      <a href="{{ url_for('products.beranda', kategori=cat.slug) }}#semua-produk"
+         class="category-item {% if selected_category == cat.slug %}active{% endif %}">
+        <span class="category-circle"><i class="ph {{ cat.icon }}"></i></span>
+        <span class="category-label">{{ cat.label }}</span>
+      </a>
+    {% endfor %}
+  </div>
+</section>
+
+{# d. Daftar Semua Produk (PRD 3.1.d) #}
+<section class="section-block" id="semua-produk">
+  <div class="section-head">
+    <div class="section-title-row">
+      <h2 class="section-title">
+        {% if selected_category and selected_category != 'Semua' %}
+          Kategori: {{ selected_category }}
+        {% else %}
+          Semua Produk
+        {% endif %}
+      </h2>
+      <span style="font-size:13px;color:var(--text-secondary);">({{ products | length }} barang)</span>
+    </div>
+    {% if selected_category and selected_category != 'Semua' %}
+      <a href="{{ url_for('products.beranda') }}#semua-produk" class="section-link">Tampilkan semua</a>
+    {% endif %}
+  </div>
+
+  {% if products %}
+    <div class="product-grid">
+      {% for product in products %}
+        {{ render_product_card(product, wishlist_product_ids) }}
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <div class="empty-state-icon"><i class="ph ph-package"></i></div>
+      <h3>Belum ada barang di kategori ini</h3>
+      <p>Coba pilih kategori lain atau jadilah yang pertama menjual barang di kategori ini.</p>
+      <div class="empty-state-actions">
+        <a href="{{ url_for('products.beranda') }}" class="btn btn-outline">Lihat Semua Produk</a>
+        <a href="{{ url_for('products.jual_barang') }}" class="btn btn-primary">Jual Barang</a>
+      </div>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

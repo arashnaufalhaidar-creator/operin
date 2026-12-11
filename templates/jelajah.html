@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% from "components/product_card.html" import render_product_card %}
+
+{% block title %}Jelajah Barang — Operin UI{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">Jelajah Barang</h1>
+  <p class="page-subtitle">Temukan barang yang kamu butuhkan, dari mahasiswa UI untuk mahasiswa UI.</p>
+</div>
+
+<form id="jelajahForm" action="{{ url_for('products.jelajah') }}" method="GET">
+  {# Kolom Pencarian + Autocomplete + Tombol Filter (PRD 3.2.a & 3.2.b) #}
+  <div class="search-bar-row">
+    <div class="search-input-wrap">
+      <i class="ph ph-magnifying-glass search-icon"></i>
+      <input type="text"
+             id="searchInput"
+             name="q"
+             value="{{ filters.q }}"
+             placeholder="Cari barang, kategori, atau nama produk..."
+             autocomplete="off">
+      <div class="autocomplete-box" id="autocompleteBox"></div>
+    </div>
+
+    <button type="button"
+            class="btn-filter-toggle {% if has_active_filter %}active{% endif %}"
+            id="toggleFilterBtn"
+            aria-expanded="{{ 'true' if has_active_filter else 'false' }}">
+      <i class="ph ph-sliders-horizontal"></i>
+      <span>Filter</span>
+    </button>
+  </div>
+
+  {# Panel Filter Multi-Kriteria (PRD 3.2.c) #}
+  <div class="filter-panel {% if has_active_filter %}open{% endif %}" id="filterPanel">
+    <div class="filter-grid">
+      <div class="form-group" style="margin-bottom:0;">
+        <label class="form-label" for="filterKategori">Kategori</label>
+        <select class="form-control" id="filterKategori" name="kategori">
+          <option value="">Semua Kategori</option>
+          {% for cat in CATEGORIES %}
+            <option value="{{ cat.slug }}" {% if filters.kategori == cat.slug %}selected{% endif %}>{{ cat.label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group" style="margin-bottom:0;">
+        <label class="form-label" for="filterKondisi">Kondisi Barang</label>
+        <select class="form-control" id="filterKondisi" name="kondisi">
+          <option value="">Semua Kondisi</option>
+          {% for cond in CONDITIONS %}
+            <option value="{{ cond }}" {% if filters.kondisi == cond %}selected{% endif %}>{{ cond }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group" style="margin-bottom:0;">
+        <label class="form-label" for="filterPemakaian">Masa Pemakaian</label>
+        <select class="form-control" id="filterPemakaian" name="pemakaian">
+          <option value="">Semua Masa Pemakaian</option>
+          {% for usage in USAGE_DURATIONS %}
+            <option value="{{ usage }}" {% if filters.pemakaian == usage %}selected{% endif %}>{{ usage }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group" style="margin-bottom:0;">
+        <label class="form-label" for="filterLokasi">Lokasi COD / Fakultas</label>
+        <select class="form-control" id="filterLokasi" name="lokasi">
+          <option value="">Semua Lokasi UI</option>
+          {% for loc in COD_LOCATIONS %}
+            <option value="{{ loc }}" {% if filters.lokasi == loc %}selected{% endif %}>{{ loc }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group" style="margin-bottom:0;">
+        <label class="form-label" for="filterHargaMin">Harga Minimum (Rp)</label>
+        <input type="number" class="form-control" id="filterHargaMin" name="harga_min" value="{{ filters.harga_min }}" placeholder="0" min="0" step="5000">
+      </div>
+
+      <div class="form-group" style="margin-bottom:0;">
+        <label class="form-label" for="filterHargaMax">Harga Maksimum (Rp)</label>
+        <input type="number" class="form-control" id="filterHargaMax" name="harga_max" value="{{ filters.harga_max }}" placeholder="Contoh: 500000" min="0" step="5000">
+      </div>
+    </div>
+
+    <div style="display:flex;justify-content:flex-end;gap:10px;">
+      <a href="{{ url_for('products.jelajah') }}" class="btn btn-outline btn-sm">Reset</a>
+      <button type="submit" class="btn btn-secondary btn-sm">
+        <i class="ph ph-funnel"></i>
+        Terapkan Filter
+      </button>
+    </div>
+  </div>
+
+  {# Meta Bar: Jumlah Produk, Reset Filter, Sorting (PRD 3.2.d, 3.2.e, 3.2.f) #}
+  <div class="jelajah-meta-bar">
+    <div style="font-size:14px;color:var(--text-secondary);">
+      Menampilkan <strong style="color:var(--text-primary);">{{ products | length }}</strong> barang
+      {% if filters.q %}untuk "<strong>{{ filters.q }}</strong>"{% endif %}
+    </div>
+
+    <div class="jelajah-controls">
+      <a href="{{ url_for('products.jelajah') }}" class="btn btn-outline btn-sm">Reset Filter</a>
+      <select class="sort-select" name="urutkan" id="sortSelect" aria-label="Urutkan produk">
+        <option value="terbaru" {% if filters.urutkan == 'terbaru' %}selected{% endif %}>Urutkan: Terbaru</option>
+        <option value="termurah" {% if filters.urutkan == 'termurah' %}selected{% endif %}>Harga Terendah</option>
+        <option value="termahal" {% if filters.urutkan == 'termahal' %}selected{% endif %}>Harga Tertinggi</option>
+      </select>
+    </div>
+  </div>
+</form>
+
+{# Grid Hasil Produk atau Empty State (PRD 3.2.g) #}
+{% if products %}
+  <div class="product-grid">
+    {% for product in products %}
+      {{ render_product_card(product, wishlist_product_ids) }}
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="empty-state">
+    <div class="empty-state-icon"><i class="ph ph-magnifying-glass"></i></div>
+    <h3>Barang yang kamu cari belum tersedia</h3>
+    <p>Coba ubah kata kunci atau filter pencarian, atau gunakan opsi simulasi pemberitahuan di bawah ini.</p>
+    <div class="empty-state-actions">
+      <a href="{{ url_for('products.jelajah') }}" class="btn btn-outline">Reset Semua Filter</a>
+      <button type="button" class="btn btn-secondary" id="simNotifyBtn">
+        <i class="ph ph-bell-ringing"></i>
+        Aktifkan Notifikasi Barang (Simulasi)
+      </button>
+      <button type="button" class="btn btn-primary" id="simRequestBtn">
+        <i class="ph ph-megaphone"></i>
+        Buat Permintaan Barang (Simulasi)
+      </button>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/jelajah.js') }}"></script>
+{% endblock %}

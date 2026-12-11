@@ -1,0 +1,42 @@
+{# Komponen Logo Wordmark & Maskot Biawak Operin sesuai screenshot login.png dan beranda.png #}
+
+{% macro biawak_svg(width=44, height=30) %}
+<svg width="{{ width }}" height="{{ height }}" viewBox="0 0 180 110" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <!-- Ekor & Badan Biawak -->
+  <path d="M12 92 C28 84, 42 74, 58 68 C78 60, 102 64, 120 52 C132 44, 138 34, 148 34 C160 34, 166 42, 162 50 C158 58, 144 62, 132 68 C114 78, 96 88, 66 90 C44 92, 24 96, 12 92 Z" fill="#43A047"/>
+  <!-- Perut Hijau Muda -->
+  <path d="M46 84 C68 80, 94 76, 114 68 C100 80, 76 88, 46 84 Z" fill="#A5D6A7"/>
+  <!-- Bintik Punggung -->
+  <circle cx="62" cy="70" r="3.5" fill="#81C784"/>
+  <circle cx="76" cy="67" r="4" fill="#81C784"/>
+  <circle cx="92" cy="68" r="3.5" fill="#81C784"/>
+  <!-- Kaki Belakang & Depan -->
+  <rect x="48" y="78" width="14" height="24" rx="7" fill="#388E3C"/>
+  <rect x="88" y="76" width="14" height="26" rx="7" fill="#388E3C"/>
+  <ellipse cx="56" cy="101" rx="10" ry="4.5" fill="#2E7D32"/>
+  <ellipse cx="96" cy="101" rx="10" ry="4.5" fill="#2E7D32"/>
+  <!-- Lidah Bercabang Merah -->
+  <path d="M161 46 L173 45 M173 45 L178 41 M173 45 L178 49" stroke="#EF4444" stroke-width="2.6" stroke-linecap="round"/>
+  <!-- Mata & Senyum -->
+  <circle cx="148" cy="43" r="4.5" fill="#FFFFFF"/>
+  <circle cx="149.5" cy="43" r="2.2" fill="#14213D"/>
+  <!-- Topi Kuning UI -->
+  <path d="M134 34 C136 22, 155 20, 161 31 L169 33 C165 36, 144 37, 134 34 Z" fill="#FFD400"/>
+  <!-- Tali Tas -->
+  <path d="M68 65 C74 75, 86 78, 94 68" stroke="#14213D" stroke-width="4" fill="none"/>
+  <!-- Ransel Kuning + Pin Lokasi -->
+  <rect x="64" y="34" width="32" height="28" rx="6" fill="#FFD400"/>
+  <path d="M64 43 H96" stroke="#14213D" stroke-width="2.5"/>
+  <circle cx="80" cy="52" r="5" fill="#14213D"/>
+  <circle cx="80" cy="51" r="2" fill="#FFD400"/>
+</svg>
+{% endmacro %}
+
+{% macro operin_logo(href="/beranda") %}
+<a href="{{ href }}" class="brand-logo" aria-label="Beranda Operin">
+  {{ biawak_svg(44, 28) }}
+  <span class="brand-wordmark">
+    oper<span class="brand-wordmark-in">in</span>
+  </span>
+</a>
+{% endmacro %}

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 210" width="240" height="210">
+  <rect width="240" height="210" rx="14" fill="#FEF9C3"/>
+  <ellipse cx="120" cy="82" rx="32" ry="40" stroke="#14213D" stroke-width="6" fill="#FFFFFF"/>
+           <path d="M100 62 V102 M110 48 V116 M120 44 V120 M130 48 V116 M140 62 V102 M94 70 H146 M90 82 H150 M94 94 H146" stroke="#CBD5E1" stroke-width="2"/>
+           <line x1="120" y1="122" x2="120" y2="164" stroke="#2D6A4F" stroke-width="6" stroke-linecap="round"/>
+           <rect x="114" y="146" width="12" height="22" rx="4" fill="#D73266"/>
+  <text x="120" y="190" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="600" fill="#475569">Raket Yonex</text>
+</svg>

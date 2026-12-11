@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 210" width="240" height="210">
+  <rect width="240" height="210" rx="14" fill="#FEF3C7"/>
+  <rect x="54" y="72" width="132" height="22" rx="8" fill="#F3CA8B" stroke="#D97706" stroke-width="2"/>
+           <line x1="74" y1="94" x2="64" y2="154" stroke="#14213D" stroke-width="8" stroke-linecap="round"/>
+           <line x1="166" y1="94" x2="176" y2="154" stroke="#14213D" stroke-width="8" stroke-linecap="round"/>
+           <rect x="92" y="78" width="56" height="6" rx="3" fill="#14213D"/>
+  <text x="120" y="190" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="600" fill="#475569">Meja Belajar Lipat</text>
+</svg>

@@ -1,0 +1,418 @@
+/* ==========================================================================
+   LAYOUT: NAVBAR (FULL -> PILL ON SCROLL), DROPDOWN, FOOTER, MOBILE NAV
+   Breakpoint: Tablet <= 992px, Mobile <= 768px (PRD Bagian 8.5)
+   ========================================================================== */
+
+.navbar-wrapper {
+  position: sticky;
+  top: 0;
+  z-index: 500;
+  transition: padding 0.25s ease;
+}
+
+.navbar-wrapper.scrolled {
+  padding: 10px 20px 0;
+}
+
+.navbar {
+  background: var(--navy);
+  color: var(--text-white);
+  width: 100%;
+  transition: max-width 0.25s ease, border-radius 0.25s ease, box-shadow 0.25s ease, margin 0.25s ease;
+}
+
+.navbar-wrapper.scrolled .navbar {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-md);
+}
+
+.navbar-inner {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 0 var(--container-pad);
+  height: 62px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+/* Brand Logo + Maskot Biawak Operin */
+.brand-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.brand-wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--text-white);
+}
+
+.brand-wordmark-in {
+  background: var(--yellow-wordmark);
+  color: var(--navy);
+  padding: 1px 6px;
+  border-radius: 6px;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+/* Menu Utama Desktop */
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.nav-link {
+  padding: 7px 14px;
+  border-radius: var(--radius-pill);
+  font-size: 14px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.85);
+  transition: var(--transition);
+}
+
+.nav-link:hover {
+  color: var(--text-white);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.nav-link.active {
+  color: var(--yellow);
+  font-weight: 700;
+  background: rgba(251, 233, 77, 0.14);
+}
+
+/* Ikon Akses Cepat Kanan (Wishlist, Keranjang, Notifikasi, Profil) */
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.nav-icon-btn {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-white);
+  font-size: 18px;
+  transition: var(--transition);
+}
+
+.nav-icon-btn:hover,
+.nav-icon-btn.active {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+.nav-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: var(--radius-pill);
+  background: var(--magenta);
+  color: var(--text-white);
+  font-size: 10px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nav-badge-yellow {
+  background: var(--yellow);
+  color: var(--navy);
+}
+
+.nav-avatar-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  color: var(--text-white);
+  font-size: 14px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  transition: var(--transition);
+}
+
+.nav-avatar-btn:hover {
+  border-color: var(--yellow);
+}
+
+.nav-avatar-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Dropdown Pratinjau Notifikasi Desktop (PRD 3.18.e) */
+.notif-dropdown-wrap {
+  position: relative;
+}
+
+.notif-dropdown {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  width: 340px;
+  background: var(--bg-white);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  display: none;
+  overflow: hidden;
+  z-index: 700;
+}
+
+.notif-dropdown.open {
+  display: block;
+}
+
+.notif-dropdown-head {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.notif-dropdown-head strong {
+  font-size: 14px;
+}
+
+.notif-dropdown-list {
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.notif-dropdown-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 16px;
+  border-bottom: 1px solid #F3F4F6;
+  transition: background var(--transition);
+}
+
+.notif-dropdown-item:hover {
+  background: var(--bg-surface);
+}
+
+.notif-dropdown-item.unread {
+  background: #FEFCE8;
+}
+
+.notif-dropdown-foot {
+  padding: 12px 16px;
+  text-align: center;
+  border-top: 1px solid var(--border);
+  background: var(--bg-surface);
+}
+
+.notif-dropdown-foot a {
+  color: var(--blue);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Footer Website (PRD Bagian 3.15 & Screenshot Beranda) */
+.site-footer {
+  background: var(--navy);
+  color: rgba(255, 255, 255, 0.85);
+  margin-top: auto;
+  padding: 40px 0 24px;
+}
+
+.footer-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 32px;
+  padding-bottom: 28px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.footer-brand-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-white);
+  margin-bottom: 10px;
+}
+
+.footer-desc {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.7);
+  max-width: 340px;
+  line-height: 1.6;
+}
+
+.footer-col-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-white);
+  margin-bottom: 12px;
+}
+
+.footer-links {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.footer-links a {
+  color: rgba(255, 255, 255, 0.72);
+  transition: color var(--transition);
+}
+
+.footer-links a:hover {
+  color: var(--yellow);
+}
+
+.footer-bottom {
+  padding-top: 18px;
+  text-align: center;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+/* Bottom Navigation Khusus Mobile (PRD 8.5) */
+.mobile-bottom-nav {
+  display: none;
+}
+
+/* ==========================================================================
+   RESPONSIVE BREAKPOINTS (Tablet <= 992px, Mobile <= 768px)
+   ========================================================================== */
+
+@media (max-width: 992px) {
+  .product-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .product-grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .footer-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  body {
+    padding-bottom: 66px;
+  }
+
+  .navbar-wrapper.scrolled {
+    padding: 0;
+  }
+
+  .navbar-wrapper.scrolled .navbar {
+    border-radius: 0;
+  }
+
+  .nav-links,
+  .nav-desktop-only {
+    display: none;
+  }
+
+  .main-content {
+    padding-top: 20px;
+    padding-bottom: 36px;
+  }
+
+  .page-title {
+    font-size: 20px;
+  }
+
+  .product-grid,
+  .product-grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .product-card {
+    padding: 10px;
+  }
+
+  .footer-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    text-align: center;
+  }
+
+  .footer-desc {
+    margin: 0 auto;
+  }
+
+  .site-footer {
+    padding-bottom: 36px;
+  }
+
+  .mobile-bottom-nav {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: var(--navy);
+    border-top-left-radius: 16px;
+    border-top-right-radius: 16px;
+    padding: 8px 6px 10px;
+    z-index: 600;
+    box-shadow: 0 -4px 18px rgba(20, 33, 61, 0.22);
+  }
+
+  .mobile-nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    font-size: 11px;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.72);
+  }
+
+  .mobile-nav-item i {
+    font-size: 19px;
+  }
+
+  .mobile-nav-item.active {
+    color: var(--yellow);
+    font-weight: 700;
+  }
+
+  .toast-container {
+    left: 16px;
+    right: 16px;
+    max-width: none;
+  }
+}

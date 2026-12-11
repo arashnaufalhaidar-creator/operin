@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+
+{% block title %}Detail Transaksi {{ order.order_code }} — Operin UI{% endblock %}
+
+{% block content %}
+<div class="detail-tx-wrap">
+  <div class="page-header">
+    <div class="page-title-group">
+      <a href="{{ url_for('transactions.transaksi_list') }}" class="btn-back-circle" aria-label="Kembali ke Transaksi">
+        <i class="ph ph-arrow-left"></i>
+      </a>
+      <h1 class="page-title">Detail Transaksi</h1>
+    </div>
+  </div>
+
+  {# Banner Status Pesanan (detail-transaksi.png) #}
+  <div class="tx-status-banner {% if order.status == 'Selesai' %}done{% elif order.status == 'Dibatalkan' %}cancelled{% endif %}">
+    <span style="width:44px;height:44px;border-radius:50%;background:var(--bg-white);display:inline-flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;
+                 color:{% if order.status == 'Selesai' %}var(--success){% elif order.status == 'Dibatalkan' %}var(--danger){% else %}var(--blue){% endif %};">
+      <i class="ph {% if order.status == 'Selesai' %}ph-check-circle{% elif order.status == 'Dibatalkan' %}ph-x-circle{% elif order.status == 'Diproses' %}ph-package{% else %}ph-clock{% endif %}"></i>
+    </span>
+    <div>
+      <div style="font-weight:700;font-size:16px;color:{% if order.status == 'Selesai' %}var(--success){% elif order.status == 'Dibatalkan' %}var(--danger){% else %}var(--blue){% endif %};">
+        {{ order.status }}
+      </div>
+      <div style="font-size:13px;color:var(--text-secondary);">
+        {% if order.status == 'Menunggu Pembayaran' %}
+          Selesaikan pembayaran sebelum batas waktu berakhir.
+        {% elif order.status == 'Diproses' %}
+          Pesanan sedang dipersiapkan oleh {{ order.seller_name }}. Kamu dapat menghubungi penjual untuk konfirmasi COD.
+        {% elif order.status == 'Selesai' %}
+          Transaksi selesai! Terima kasih sudah bertransaksi di Operin.
+        {% else %}
+          Pesanan ini telah dibatalkan dan tidak dilanjutkan.
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  {# Informasi Produk #}
+  <div class="card card-pad" style="margin-bottom:16px;">
+    <h3 style="font-size:15px;font-weight:700;padding-bottom:12px;border-bottom:1px solid var(--border);margin-bottom:14px;">
+      Informasi Produk
+    </h3>
+    <div style="display:flex;align-items:center;gap:16px;">
+      <img src="{{ order.product_image }}" alt="{{ order.product_title }}" class="tx-thumb" style="width:74px;height:74px;">
+      <div>
+        <div style="font-weight:700;font-size:16px;">{{ order.product_title }}</div>
+        <div style="font-size:13px;color:var(--text-secondary);margin:3px 0;">
+          Kuantitas: {{ order.quantity }} barang &bull; Penjual:
+          <a href="{{ url_for('profile.profil_penjual', seller_id=order.seller_id) }}" class="section-link">{{ order.seller_name }}</a>
+        </div>
+        <div class="product-price" style="margin:0;">{{ order.total_price | rupiah }}</div>
+      </div>
+    </div>
+  </div>
+
+  {# Rincian Transaksi #}
+  <div class="card card-pad" style="margin-bottom:16px;">
+    <h3 style="font-size:15px;font-weight:700;padding-bottom:12px;border-bottom:1px solid var(--border);margin-bottom:6px;">
+      Rincian Transaksi
+    </h3>
+    <div class="tx-detail-row">
+      <span style="color:var(--text-secondary);">ID Pesanan</span>
+      <span>{{ order.order_code }}</span>
+    </div>
+    <div class="tx-detail-row">
+      <span style="color:var(--text-secondary);">Tanggal Transaksi</span>
+      <span>{{ order.display_date }}</span>
+    </div>
+    <div class="tx-detail-row">
+      <span style="color:var(--text-secondary);">Metode Pembayaran</span>
+      <span>{{ order.payment_method }}</span>
+    </div>
+    <div class="tx-detail-row">
+      <span>Total Harga</span>
+      <span>{{ order.total_price | rupiah }}</span>
+    </div>
+  </div>
+
+  {# Rincian Pembatalan jika status Dibatalkan (PRD 3.17.7) #}
+  {% if order.status == 'Dibatalkan' and cancellation %}
+    <div class="card card-pad" style="margin-bottom:16px;border-color:var(--danger-border);background:var(--danger-soft);">
+      <h3 style="font-size:15px;font-weight:700;color:var(--danger);margin-bottom:10px;">
+        Detail Riwayat Pembatalan
+      </h3>
+      <div class="tx-detail-row">
+        <span style="color:var(--text-secondary);">ID Pesanan</span>
+        <span>{{ order.order_code }}</span>
+      </div>
+      <div class="tx-detail-row">
+        <span style="color:var(--text-secondary);">Waktu Pembatalan</span>
+        <span>{{ cancellation.cancelled_at }}</span>
+      </div>
+      <div class="tx-detail-row">
+        <span style="color:var(--text-secondary);">Alasan Pembatalan</span>
+        <span>{{ cancellation.reason }}</span>
+      </div>
+    </div>
+  {% endif %}
+
+  {# Ulasan yang sudah dikirim (jika ada) #}
+  {% if review %}
+    <div class="card card-pad" style="margin-bottom:16px;">
+      <h3 style="font-size:15px;font-weight:700;margin-bottom:8px;">Ulasan Kamu</h3>
+      <div style="color:#F59E0B;font-size:18px;margin-bottom:6px;">
+        {% for _ in range(review.rating) %}<i class="ph-fill ph-star"></i>{% endfor %}
+      </div>
+      <p style="font-size:14px;color:var(--text-secondary);">{{ review.comment }}</p>
+    </div>
+  {% endif %}
+
+  {# Tombol Aksi Sesuai Status (PRD 3.9.e & 3.17) #}
+  <div style="display:flex;flex-direction:column;gap:10px;margin-top:20px;">
+    {% if order.status == 'Menunggu Pembayaran' %}
+      <a href="{{ url_for('transactions.pembayaran', order_id=order.id) }}" class="btn btn-primary btn-lg btn-block">
+        Bayar Sekarang
+      </a>
+      <button type="button"
+              class="btn btn-outline-danger btn-lg btn-block"
+              data-open-cancel="{{ order.id }}"
+              data-cancel-product="{{ order.product_title }}">
+        Batalkan Pesanan
+      </button>
+    {% elif order.status == 'Diproses' %}
+      <form action="{{ url_for('transactions.selesaikan_pesanan', order_id=order.id) }}" method="POST">
+        <button type="submit" class="btn btn-primary btn-lg btn-block">
+          <i class="ph ph-check-circle"></i>
+          Konfirmasi Pesanan Diterima (Selesai)
+        </button>
+      </form>
+      <a href="{{ url_for('chat.start_chat_seller', seller_id=order.seller_id) }}" class="btn btn-secondary btn-lg btn-block">
+        <i class="ph ph-chat-circle-dots"></i>
+        Hubungi Penjual
+      </a>
+    {% elif order.status == 'Selesai' %}
+      <a href="{{ url_for('transactions.penilaian', order_id=order.id) }}" class="btn btn-primary btn-lg btn-block">
+        <i class="ph ph-star"></i>
+        {{ 'Ubah Ulasan' if review else 'Beri Ulasan' }}
+      </a>
+    {% else %}
+      <a href="{{ url_for('transactions.transaksi_list') }}" class="btn btn-outline btn-lg btn-block">
+        Kembali ke Daftar Transaksi
+      </a>
+    {% endif %}
+  </div>
+</div>
+
+{# Modal Pembatalan Pesanan #}
+<div class="modal-backdrop" id="modalCancelOrder" role="dialog" aria-modal="true" aria-labelledby="modalCancelTitle">
+  <div class="modal-dialog">
+    <h3 class="modal-title" id="modalCancelTitle">Batalkan pesanan ini?</h3>
+    <p class="modal-desc">
+      <strong id="cancelOrderProductLabel" style="color:var(--text-primary);">{{ order.product_title }}</strong><br>
+      Pesanan yang dibatalkan tidak bisa dikembalikan.
+    </p>
+
+    <form id="cancelOrderForm" action="{{ url_for('transactions.batalkan_pesanan', order_id=order.id) }}" method="POST">
+      <div class="form-group">
+        <label class="form-label">Alasan pembatalan</label>
+        {% for reason in cancel_reasons %}
+          <label class="radio-card">
+            <input type="radio" name="reason" value="{{ reason }}" {% if loop.first %}checked{% endif %} style="accent-color:var(--danger);">
+            <span>{{ reason }}</span>
+          </label>
+        {% endfor %}
+      </div>
+
+      <div class="modal-actions" style="justify-content:stretch;">
+        <button type="button" class="btn btn-outline" style="flex:1;" data-close-modal="modalCancelOrder">Tidak, Kembali</button>
+        <button type="submit" class="btn btn-danger" style="flex:1;">Ya, Batalkan</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/transaksi.js') }}"></script>
+{% endblock %}

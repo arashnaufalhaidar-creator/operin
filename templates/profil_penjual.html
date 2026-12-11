@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% from "components/product_card.html" import render_product_card %}
+
+{% block title %}Profil Penjual {{ seller.full_name }} — Operin UI{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-title-group">
+    <a href="{{ url_for('chat.chat_index', conv=from_conv) if from_conv else (request.referrer or url_for('products.beranda')) }}"
+       class="btn-back-circle"
+       aria-label="Kembali">
+      <i class="ph ph-arrow-left"></i>
+    </a>
+    <h1 class="page-title">Profil Penjual</h1>
+  </div>
+</div>
+
+{# Banner Profil Penjual (profil-penjual.png) #}
+<section class="profile-banner">
+  <div class="profile-banner-left">
+    <div class="avatar" style="width:84px;height:84px;font-size:32px;background:rgba(255,255,255,0.16);border:2.5px solid rgba(255,255,255,0.65);">
+      {{ seller.full_name | initials }}
+    </div>
+
+    <div>
+      <h2 style="font-size:26px;font-weight:800;">{{ seller.full_name }}</h2>
+      <div style="font-size:13px;color:rgba(255,255,255,0.88);display:flex;align-items:center;gap:6px;margin-top:4px;">
+        <i class="ph-fill ph-seal-check" style="color:var(--yellow);"></i>
+        <span>Penjual Terverifikasi</span>
+      </div>
+      <div style="font-size:13px;color:rgba(255,255,255,0.75);margin-top:2px;">
+        Mahasiswa Universitas Indonesia &bull; {{ seller.faculty }} &bull; Anggota sejak {{ seller.member_since }}
+      </div>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">
+        <div class="seller-stat-pill">{{ products | length }} Barang</div>
+        <div class="seller-stat-pill"><i class="ph-fill ph-star" style="color:var(--yellow);"></i> {{ seller.rating }}</div>
+        <div class="seller-stat-pill">{{ tx_count }} Transaksi</div>
+      </div>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">
+        <a href="{{ url_for('chat.start_chat_seller', seller_id=seller.id) }}"
+           class="btn btn-outline btn-sm"
+           style="background:rgba(255,255,255,0.14);color:#fff;border-color:rgba(255,255,255,0.45);">
+          <i class="ph ph-chat-circle-dots"></i> Chat Penjual
+        </a>
+        <a href="{{ url_for('chat.chat_index', conv=from_conv) if from_conv else url_for('chat.chat_index') }}"
+           class="btn btn-outline btn-sm"
+           style="background:transparent;color:#fff;border-color:rgba(255,255,255,0.35);">
+          Kembali ke Chat
+        </a>
+        <button type="button"
+                class="btn btn-outline btn-sm"
+                style="background:transparent;color:#FCA5A5;border-color:rgba(252,165,165,0.45);"
+                data-open-report="Penjual"
+                data-report-label="Penjual: {{ seller.full_name }}">
+          <i class="ph ph-flag"></i> Laporkan
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section-block">
+  <div class="section-head">
+    <h2 class="section-title">Barang yang Dijual</h2>
+  </div>
+
+  {% if products %}
+    <div class="product-grid">
+      {% for product in products %}
+        {{ render_product_card(product, wishlist_product_ids) }}
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <h3>Belum ada barang aktif</h3>
+      <p>Penjual ini belum menampilkan barang yang tersedia saat ini.</p>
+    </div>
+  {% endif %}
+</section>
+
+{% if reviews %}
+  <section class="section-block">
+    <div class="section-head">
+      <h2 class="section-title">Ulasan Pembeli</h2>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill, minmax(280px, 1fr));gap:14px;">
+      {% for rev in reviews %}
+        <div class="card card-pad" style="padding:18px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <strong>{{ rev.reviewer_name }}</strong>
+            <span style="color:#F59E0B;">
+              {% for _ in range(rev.rating) %}<i class="ph-fill ph-star"></i>{% endfor %}
+            </span>
+          </div>
+          {% if rev.product_title %}
+            <div style="font-size:12px;color:var(--blue);font-weight:600;margin-bottom:6px;">{{ rev.product_title }}</div>
+          {% endif %}
+          <p style="font-size:13px;color:var(--text-secondary);">{{ rev.comment }}</p>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+{% endif %}
+{% endblock %}

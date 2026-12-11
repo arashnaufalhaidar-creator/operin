@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 210" width="240" height="210">
+  <rect width="240" height="210" rx="14" fill="#EFF6FF"/>
+  <rect x="74" y="54" width="92" height="106" rx="10" fill="#4A85F6"/>
+           <rect x="74" y="54" width="16" height="106" rx="4" fill="#14213D"/>
+           <rect x="102" y="74" width="50" height="10" rx="4" fill="#FBE94D"/>
+           <rect x="102" y="94" width="38" height="6" rx="3" fill="#FFFFFF"/>
+           <text x="126" y="138" text-anchor="middle" font-size="24" font-weight="800" fill="#FFFFFF">dx</text>
+  <text x="120" y="190" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="600" fill="#475569">Buku Kalkulus</text>
+</svg>

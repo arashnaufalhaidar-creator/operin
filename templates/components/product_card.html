@@ -1,0 +1,32 @@
+{# Macro kartu produk standar untuk Beranda, Jelajah, Rekomendasi Serupa, dan Profil Penjual #}
+
+{% macro render_product_card(product, wishlist_product_ids) %}
+{% set is_saved = product.id in wishlist_product_ids %}
+<article class="product-card">
+  <div class="product-thumb-wrap">
+    <a href="{{ url_for('products.detail_produk', product_id=product.id) }}" style="width:100%;height:100%;">
+      <img src="{{ product.image_url }}" alt="{{ product.title }}" loading="lazy">
+    </a>
+    <button type="button"
+            class="wishlist-float-btn {% if is_saved %}active{% endif %}"
+            data-wishlist-toggle="{{ product.id }}"
+            title="Simpan ke Wishlist"
+            aria-label="Simpan {{ product.title }} ke Wishlist">
+      <i class="ph {% if is_saved %}ph-heart-fill{% else %}ph-heart{% endif %}"></i>
+    </button>
+  </div>
+
+  <a href="{{ url_for('products.detail_produk', product_id=product.id) }}" class="product-card-link">
+    <h3 class="product-title">{{ product.title }}</h3>
+    <div class="product-price">{{ product.price | rupiah }}</div>
+    <div class="product-badges">
+      <span class="badge badge-yellow">{{ product.transaction_type or 'Jual' }}</span>
+      <span class="badge badge-sand">{{ product.condition }}</span>
+    </div>
+    <div class="product-location">
+      <i class="ph ph-map-pin"></i>
+      <span>{{ product.cod_location }}</span>
+    </div>
+  </a>
+</article>
+{% endmacro %}

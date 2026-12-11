@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}Notifikasi — Operin UI{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-header-row">
+    <div class="page-title-group">
+      <a href="{{ url_for('products.beranda') }}" class="btn-back-circle" aria-label="Kembali">
+        <i class="ph ph-arrow-left"></i>
+      </a>
+      <h1 class="page-title">Notifikasi</h1>
+    </div>
+
+    {% if notifications %}
+      <form action="{{ url_for('notifications.mark_all_read') }}" method="POST">
+        <button type="submit" class="btn btn-outline btn-sm">
+          <i class="ph ph-checks"></i>
+          Tandai Semua Dibaca
+        </button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+
+{# Tab Filter Kategori Notifikasi (PRD 3.18.b) #}
+<div class="status-tabs">
+  {% for cat in ['Semua', 'Chat', 'Transaksi', 'Info'] %}
+    <a href="{{ url_for('notifications.notifikasi_list', kategori=cat) }}"
+       class="status-tab {% if category_filter == cat %}active{% endif %}">
+      {{ cat }} {{ counts[cat] }}
+    </a>
+  {% endfor %}
+</div>
+
+{% if notifications %}
+  <div>
+    {% for n in notifications %}
+      <a href="{{ url_for('notifications.open_notification', notif_id=n.id) }}"
+         class="notif-card {% if not n.is_read %}unread{% endif %}">
+        <span class="notif-icon-circle {% if n.category == 'Chat' %}notif-icon-chat{% elif 'Menunggu' in n.title %}notif-icon-waiting{% elif n.category == 'Transaksi' %}notif-icon-transaksi{% else %}notif-icon-info{% endif %}">
+          <i class="ph {% if n.category == 'Chat' %}ph-chat-circle-dots{% elif n.category == 'Transaksi' %}ph-package{% else %}ph-info{% endif %}"></i>
+        </span>
+
+        <div style="flex:1;min-width:0;">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <strong style="font-size:15px;">{{ n.title }}</strong>
+            <span class="badge" style="background:var(--bg-surface);border:1px solid var(--border);color:var(--text-secondary);">{{ n.category }}</span>
+            {% if not n.is_read %}
+              <span style="width:8px;height:8px;border-radius:50%;background:var(--magenta);display:inline-block;" title="Belum dibaca"></span>
+            {% endif %}
+          </div>
+          <div style="font-size:13px;color:var(--text-secondary);margin-top:3px;">{{ n.summary }}</div>
+          <div style="font-size:11px;color:var(--text-secondary);margin-top:4px;">{{ n.time_label }}</div>
+        </div>
+
+        {% if n.image_url %}
+          <img src="{{ n.image_url }}" alt="" class="tx-thumb" style="width:48px;height:48px;">
+        {% endif %}
+      </a>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="empty-state">
+    <div class="empty-state-icon"><i class="ph ph-bell-slash"></i></div>
+    <h3>Belum ada notifikasi</h3>
+    <p>Aktivitas chat, status transaksi, dan info keamanan akan muncul di sini.</p>
+    <div class="empty-state-actions">
+      <a href="{{ url_for('products.jelajah') }}" class="btn btn-primary">Jelajahi Barang</a>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,127 @@
+{% from "components/mascot_logo.html" import operin_logo %}
+
+{% set ep = request.endpoint or '' %}
+
+<header class="navbar-wrapper" id="mainNavbarWrapper">
+  <nav class="navbar" aria-label="Navigasi utama">
+    <div class="navbar-inner">
+      {{ operin_logo(url_for('products.beranda')) }}
+
+      {# Menu Utama Desktop #}
+      <div class="nav-links">
+        <a href="{{ url_for('products.beranda') }}" class="nav-link {% if ep == 'products.beranda' %}active{% endif %}">Beranda</a>
+        <a href="{{ url_for('products.jelajah') }}" class="nav-link {% if ep in ('products.jelajah', 'products.detail_produk') %}active{% endif %}">Jelajah</a>
+        <a href="{{ url_for('products.jual_barang') }}" class="nav-link {% if ep == 'products.jual_barang' %}active{% endif %}">Jual Barang</a>
+        <a href="{{ url_for('chat.chat_index') }}" class="nav-link {% if ep.startswith('chat.') %}active{% endif %}">Chat</a>
+        <a href="{{ url_for('transactions.transaksi_list') }}" class="nav-link {% if ep.startswith('transactions.') %}active{% endif %}">Transaksi</a>
+      </div>
+
+      {# Ikon Akses Cepat Kanan #}
+      <div class="nav-actions">
+        {# Wishlist (desktop quick icon) #}
+        <a href="{{ url_for('cart_wishlist.wishlist') }}"
+           class="nav-icon-btn nav-desktop-only {% if ep == 'cart_wishlist.wishlist' %}active{% endif %}"
+           title="Wishlist Saya"
+           aria-label="Wishlist">
+          <i class="ph ph-heart"></i>
+          <span class="nav-badge nav-badge-yellow" id="navWishlistBadge" {% if wishlist_count == 0 %}style="display:none"{% endif %}>{{ wishlist_count }}</span>
+        </a>
+
+        {# Keranjang Belanja #}
+        <a href="{{ url_for('cart_wishlist.keranjang') }}"
+           class="nav-icon-btn {% if ep == 'cart_wishlist.keranjang' %}active{% endif %}"
+           title="Keranjang Belanja"
+           aria-label="Keranjang Belanja">
+          <i class="ph ph-shopping-cart"></i>
+          <span class="nav-badge" id="navCartBadge" {% if cart_count == 0 %}style="display:none"{% endif %}>{{ cart_count }}</span>
+        </a>
+
+        {# Notifikasi (Dropdown di Desktop, Halaman langsung di Mobile) #}
+        <div class="notif-dropdown-wrap">
+          <button type="button"
+                  class="nav-icon-btn {% if ep.startswith('notifications.') %}active{% endif %}"
+                  id="notifBellBtn"
+                  data-mobile-href="{{ url_for('notifications.notifikasi_list') }}"
+                  title="Notifikasi"
+                  aria-label="Notifikasi">
+            <i class="ph ph-bell"></i>
+            <span class="nav-badge" id="navNotifBadge" {% if unread_notif_count == 0 %}style="display:none"{% endif %}>{{ unread_notif_count }}</span>
+          </button>
+
+          <div class="notif-dropdown" id="notifDropdown">
+            <div class="notif-dropdown-head">
+              <strong>Notifikasi Terbaru</strong>
+              {% if current_user and unread_notif_count > 0 %}
+                <button type="button" class="section-link" id="dropdownMarkAllRead">Tandai dibaca</button>
+              {% endif %}
+            </div>
+            <div class="notif-dropdown-list">
+              {% if recent_notifications %}
+                {% for n in recent_notifications %}
+                  <a href="{{ url_for('notifications.open_notification', notif_id=n.id) }}"
+                     class="notif-dropdown-item {% if not n.is_read %}unread{% endif %}">
+                    <span class="notif-icon-circle {% if n.category == 'Chat' %}notif-icon-chat{% elif n.category == 'Transaksi' %}notif-icon-transaksi{% else %}notif-icon-info{% endif %}" style="width:32px;height:32px;font-size:15px;">
+                      <i class="ph {% if n.category == 'Chat' %}ph-chat-circle-dots{% elif n.category == 'Transaksi' %}ph-package{% else %}ph-info{% endif %}"></i>
+                    </span>
+                    <div style="flex:1;min-width:0;">
+                      <div style="font-weight:700;font-size:13px;">{{ n.title }}</div>
+                      <div style="font-size:12px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ n.summary }}</div>
+                      <div style="font-size:11px;color:var(--text-secondary);margin-top:2px;">{{ n.time_label }}</div>
+                    </div>
+                  </a>
+                {% endfor %}
+              {% else %}
+                <div style="padding:20px;text-align:center;font-size:13px;color:var(--text-secondary);">
+                  Belum ada notifikasi.
+                </div>
+              {% endif %}
+            </div>
+            <div class="notif-dropdown-foot">
+              <a href="{{ url_for('notifications.notifikasi_list') }}">Lihat Semua Notifikasi</a>
+            </div>
+          </div>
+        </div>
+
+        {# Profil atau Masuk #}
+        {% if current_user %}
+          <a href="{{ url_for('profile.profil') }}"
+             class="nav-avatar-btn"
+             title="Profil {{ current_user.full_name }}"
+             aria-label="Profil Pengguna">
+            {% if current_user.avatar_url %}
+              <img src="{{ current_user.avatar_url }}" alt="{{ current_user.full_name }}">
+            {% else %}
+              {{ current_user.full_name | initials }}
+            {% endif %}
+          </a>
+        {% else %}
+          <a href="{{ url_for('auth.login') }}" class="btn btn-hero btn-sm">Masuk</a>
+        {% endif %}
+      </div>
+    </div>
+  </nav>
+</header>
+
+{# Navigasi Bawah Khusus Mobile (PRD 8.5 & screenshot mobile) #}
+<nav class="mobile-bottom-nav" aria-label="Navigasi mobile">
+  <a href="{{ url_for('products.beranda') }}" class="mobile-nav-item {% if ep == 'products.beranda' %}active{% endif %}">
+    <i class="ph ph-house"></i>
+    <span>Beranda</span>
+  </a>
+  <a href="{{ url_for('products.jelajah') }}" class="mobile-nav-item {% if ep in ('products.jelajah', 'products.detail_produk') %}active{% endif %}">
+    <i class="ph ph-compass"></i>
+    <span>Jelajah</span>
+  </a>
+  <a href="{{ url_for('products.jual_barang') }}" class="mobile-nav-item {% if ep == 'products.jual_barang' %}active{% endif %}">
+    <i class="ph ph-plus-circle"></i>
+    <span>Jual</span>
+  </a>
+  <a href="{{ url_for('chat.chat_index') }}" class="mobile-nav-item {% if ep.startswith('chat.') %}active{% endif %}">
+    <i class="ph ph-chat-circle-dots"></i>
+    <span>Chat</span>
+  </a>
+  <a href="{{ url_for('transactions.transaksi_list') }}" class="mobile-nav-item {% if ep.startswith('transactions.') %}active{% endif %}">
+    <i class="ph ph-receipt"></i>
+    <span>Transaksi</span>
+  </a>
+</nav>

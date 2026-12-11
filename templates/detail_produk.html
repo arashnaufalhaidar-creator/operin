@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% from "components/product_card.html" import render_product_card %}
+
+{% block title %}{{ product.title }} — Operin UI{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-title-group">
+    <a href="{{ request.referrer or url_for('products.jelajah') }}" class="btn-back-circle" aria-label="Kembali">
+      <i class="ph ph-arrow-left"></i>
+    </a>
+    <h1 class="page-title">Detail Produk</h1>
+  </div>
+</div>
+
+{% set is_saved = product.id in wishlist_product_ids %}
+<div class="detail-grid">
+  {# Galeri Foto Produk (PRD 3.3.1) #}
+  <div>
+    <div class="gallery-main">
+      <img id="mainProductPhoto" src="{{ photos[0].image_url if photos else product.image_url }}" alt="{{ product.title }}">
+      <button type="button"
+              class="wishlist-float-btn {% if is_saved %}active{% endif %}"
+              data-wishlist-toggle="{{ product.id }}"
+              title="Simpan ke Wishlist"
+              aria-label="Wishlist">
+        <i class="ph {% if is_saved %}ph-heart-fill{% else %}ph-heart{% endif %}"></i>
+      </button>
+    </div>
+
+    <div class="gallery-thumbs">
+      {% for photo in photos %}
+        <button type="button"
+                class="gallery-thumb {% if loop.first %}active{% endif %}"
+                data-gallery-src="{{ photo.image_url }}"
+                aria-label="Foto {{ loop.index }}">
+          <img src="{{ photo.image_url }}" alt="Foto {{ loop.index }} {{ product.title }}">
+        </button>
+      {% endfor %}
+    </div>
+  </div>
+
+  {# Kartu Informasi Produk & Aksi Pembelian (PRD 3.3.2–10) #}
+  <div class="card detail-info-card">
+    <h2 class="detail-product-name">{{ product.title }}</h2>
+    <div class="detail-product-price">{{ product.price | rupiah }}</div>
+
+    <div class="product-badges" style="margin-bottom:10px;">
+      <span class="badge badge-yellow">{{ product.transaction_type or 'Jual' }}</span>
+      <span class="badge badge-sand">{{ product.condition }}</span>
+      <span class="badge" style="background:var(--bg-surface);border:1px solid var(--border);color:var(--text-primary);">{{ product.category }}</span>
+    </div>
+
+    <div class="detail-meta-list">
+      <div style="display:flex;align-items:center;gap:6px;">
+        <i class="ph ph-map-pin" style="color:var(--blue);"></i>
+        <span>Lokasi COD: <strong style="color:var(--text-primary);">{{ product.cod_location }}</strong></span>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <i class="ph ph-clock" style="color:var(--blue);"></i>
+        <span>Masa Pemakaian: <strong style="color:var(--text-primary);">{{ product.usage_duration }}</strong></span>
+      </div>
+    </div>
+
+    <div class="detail-desc-title">Deskripsi Produk</div>
+    <p class="detail-desc-text">{{ product.description }}</p>
+
+    {# Kartu Ringkas Penjual #}
+    <div class="seller-mini-card">
+      <a href="{{ url_for('profile.profil_penjual', seller_id=product.seller_id) }}" class="seller-mini-info">
+        <span class="avatar" style="width:44px;height:44px;background:{{ product.seller_color or '#4A85F6' }};">
+          {{ product.seller_name | initials }}
+        </span>
+        <div>
+          <div style="font-weight:700;font-size:15px;">{{ product.seller_name }}</div>
+          <div style="font-size:12px;color:var(--text-secondary);display:flex;align-items:center;gap:4px;">
+            <i class="ph-fill ph-star" style="color:#F59E0B;"></i>
+            <span>{{ product.seller_rating }} &bull; Penjual Terverifikasi</span>
+          </div>
+        </div>
+      </a>
+
+      <a href="{{ url_for('chat.start_chat_product', product_id=product.id) }}" class="btn btn-outline btn-sm">
+        <i class="ph ph-chat-circle-dots"></i>
+        Chat
+      </a>
+    </div>
+
+    {# Tombol Aksi Pembelian: Tambah ke Keranjang & Beli Sekarang #}
+    {% if current_user and current_user.id == product.seller_id %}
+      <div style="padding:12px 16px;border-radius:var(--radius-md);background:var(--bg-surface);border:1px solid var(--border);font-size:13px;color:var(--text-secondary);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+        <span>Ini adalah barang yang sedang kamu jual.</span>
+        <a href="{{ url_for('profile.profil', tab='barang') }}" class="btn btn-outline btn-sm">Kelola di Barang Saya</a>
+      </div>
+    {% else %}
+      <div class="detail-cta-row">
+        <button type="button" class="btn btn-primary btn-lg" data-add-cart="{{ product.id }}">
+          <i class="ph ph-shopping-cart"></i>
+          Tambah ke Keranjang
+        </button>
+
+        <form action="{{ url_for('cart_wishlist.beli_sekarang', product_id=product.id) }}" method="POST" style="margin:0;">
+          <button type="submit" class="btn btn-secondary btn-lg btn-block">
+            <i class="ph ph-lightning"></i>
+            Beli Sekarang
+          </button>
+        </form>
+      </div>
+    {% endif %}
+
+    <div style="margin-top:14px;display:flex;justify-content:flex-end;">
+      <button type="button"
+              class="section-link"
+              style="color:var(--text-secondary);font-size:12px;display:inline-flex;align-items:center;gap:4px;"
+              data-open-report="Produk"
+              data-report-label="{{ product.title }}">
+        <i class="ph ph-flag"></i>
+        Laporkan Produk
+      </button>
+    </div>
+  </div>
+</div>
+
+{# Rekomendasi Barang Serupa (PRD Bagian 3.19) #}
+<section class="section-block">
+  <div class="section-head">
+    <h2 class="section-title">Rekomendasi Barang Serupa</h2>
+    <a href="{{ url_for('products.jelajah', kategori=product.category) }}" class="section-link">Lihat kategori ini</a>
+  </div>
+
+  <div class="product-grid-4">
+    {% for item in similar_products %}
+      {{ render_product_card(item, wishlist_product_ids) }}
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

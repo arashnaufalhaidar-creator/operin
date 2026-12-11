@@ -1,0 +1,65 @@
+/* ==========================================================================
+   OPERIN DESIGN SYSTEM TOKENS (PRD Bagian 8)
+   Ubah nilai variabel di file ini untuk menyesuaikan tema secara terpusat.
+   ========================================================================== */
+
+:root {
+  /* Palet Warna Utama */
+  --bg-page: #FFF9E6;
+  --bg-white: #FFFFFF;
+  --bg-surface: #F8FAFC;
+  --bg-surface-alt: #E2E8F0;
+
+  /* Warna Identitas & Aksen */
+  --navy: #14213D;
+  --navy-hover: #1E2F54;
+  --green: #2D6A4F;
+  --green-dark: #23553E;
+  --blue: #4A85F6;
+  --blue-hover: #3570E3;
+  --blue-soft: #EFF6FF;
+  --yellow: #FBE94D;
+  --yellow-hover: #F5DF29;
+  --yellow-wordmark: #FFD400;
+  --sand: #F3CA8B;
+  --sand-text: #7A4B12;
+  --magenta: #D73266;
+  --magenta-hover: #B92551;
+
+  /* Warna Status */
+  --danger: #DC2626;
+  --danger-hover: #B91C1C;
+  --danger-soft: #FEF2F2;
+  --danger-border: #FCA5A5;
+  --success: #16A34A;
+  --success-soft: #ECFDF5;
+  --success-border: #86EFAC;
+  --warning-soft: #FEF9C3;
+
+  /* Tipografi & Garis */
+  --text-primary: #1F2937;
+  --text-secondary: #6B7280;
+  --text-white: #FFFFFF;
+  --border: #E5E7EB;
+  --border-strong: #CBD5E1;
+
+  /* Font */
+  --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  /* Ukuran & Radius */
+  --container-max: 1200px;
+  --container-pad: 20px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 9999px;
+
+  /* Bayangan Halus */
+  --shadow-xs: 0 1px 2px rgba(20, 33, 61, 0.05);
+  --shadow-sm: 0 2px 8px rgba(20, 33, 61, 0.06);
+  --shadow-md: 0 8px 24px rgba(20, 33, 61, 0.10);
+  --shadow-lg: 0 16px 40px rgba(20, 33, 61, 0.16);
+
+  /* Transisi */
+  --transition: 0.2s ease;
+}

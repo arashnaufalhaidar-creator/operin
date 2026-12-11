@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 210" width="240" height="210">
+  <rect width="240" height="210" rx="14" fill="#ECFDF5"/>
+  <line x1="92" y1="42" x2="92" y2="128" stroke="#14213D" stroke-width="7" stroke-linecap="round"/>
+           <path d="M74 128 H110 L118 158 H66 Z" fill="#2D6A4F"/>
+           <line x1="146" y1="42" x2="146" y2="124" stroke="#4A85F6" stroke-width="7" stroke-linecap="round"/>
+           <rect x="124" y="124" width="44" height="14" rx="5" fill="#FBE94D"/>
+           <rect x="128" y="138" width="36" height="18" rx="4" fill="#F3CA8B"/>
+  <text x="120" y="190" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="600" fill="#475569">Alat Pel & Sapu</text>
+</svg>

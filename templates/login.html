@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% from "components/mascot_logo.html" import operin_logo, biawak_svg %}
+
+{% block title %}Masuk — Operin UI{% endblock %}
+{% block body_class %}login-page-body{% endblock %}
+{% block navbar %}{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block page_shell %}
+<div class="login-shell">
+  {# Panel Kiri Navy dengan Maskot Biawak Operin #}
+  <section class="login-brand-panel">
+    <div class="login-decor-dot-green" style="top: 34px; right: -18px;"></div>
+    <div class="login-decor-dot-green" style="bottom: 48px; left: 26px;"></div>
+    <div class="login-decor-dot-yellow" style="bottom: 18px; left: 96px;"></div>
+
+    <div>
+      {{ operin_logo(url_for('auth.login')) }}
+      <div class="login-hero-copy">
+        <h1>Jual beli antar mahasiswa UI, lebih gampang.</h1>
+        <p>Cari, jual, dan chat langsung dengan sesama civitas UI dalam satu tempat.</p>
+      </div>
+    </div>
+
+    <div class="login-mascot-wrap">
+      {{ biawak_svg(260, 165) }}
+    </div>
+  </section>
+
+  {# Panel Kanan Form Login SSO UI #}
+  <section class="login-form-panel">
+    <div></div>
+
+    <div class="login-form-box">
+      <span class="badge badge-yellow badge-pill">Khusus mahasiswa UI</span>
+      <h2>Yuk, mulai jual beli!</h2>
+      <p>Masuk dengan akun SSO UI-mu untuk mulai jual beli barang.</p>
+
+      <button type="button" class="btn-sso-white" data-open-modal="modalSsoLogin">
+        <span style="width:22px;height:22px;border-radius:50%;background:var(--yellow-wordmark);display:inline-flex;align-items:center;justify-content:center;color:var(--navy);font-size:13px;">
+          <i class="ph-fill ph-shield-check"></i>
+        </span>
+        Masuk dengan SSO
+      </button>
+
+      <button type="button" class="btn-create-outline" data-open-modal="modalRegister">
+        Buat Akun
+      </button>
+
+      <div style="margin-top:16px;text-align:center;">
+        <span class="simulation-pill">
+          <i class="ph ph-info"></i>
+          Mode Simulasi SSO UI (Prototipe Lokal)
+        </span>
+      </div>
+    </div>
+
+    <p class="login-terms">
+      Dengan masuk, kamu setuju dengan <a href="{{ url_for('help_faq.faq_page') }}">syarat &amp; ketentuan</a> Operin.
+    </p>
+  </section>
+</div>
+
+{# Modal Simulasi Login SSO UI #}
+<div class="modal-backdrop" id="modalSsoLogin" role="dialog" aria-modal="true" aria-labelledby="modalSsoTitle">
+  <div class="modal-dialog">
+    <h3 class="modal-title" id="modalSsoTitle">Masuk dengan SSO UI</h3>
+    <p class="modal-desc">
+      Simulasi autentikasi SSO Universitas Indonesia (belum terhubung ke server CAS SSO UI nyata).
+      Pilih akun demo atau masukkan username/email UI terdaftar.
+    </p>
+
+    <form action="{{ url_for('auth.login_sso') }}" method="POST">
+      <input type="hidden" name="next" value="{{ next_url }}">
+      <div class="form-group">
+        <label class="form-label" for="ssoIdentifier">Username / Email SSO UI</label>
+        <input type="text"
+               class="form-control"
+               id="ssoIdentifier"
+               name="identifier"
+               value="sarah.mahasiswa"
+               placeholder="Contoh: sarah.mahasiswa atau sarah.mahasiswa@ui.ac.id"
+               required>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Akun Demo Siap Pakai</label>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+          {% for du in demo_users %}
+            <button type="button"
+                    class="btn btn-outline btn-sm"
+                    onclick="document.getElementById('ssoIdentifier').value='{{ du.username }}'">
+              {{ du.full_name }}
+            </button>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" data-close-modal="modalSsoLogin">Batal</button>
+        <button type="submit" class="btn btn-primary">Lanjutkan Masuk</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{# Modal Buat Akun Baru Mahasiswa UI #}
+<div class="modal-backdrop" id="modalRegister" role="dialog" aria-modal="true" aria-labelledby="modalRegisterTitle">
+  <div class="modal-dialog">
+    <h3 class="modal-title" id="modalRegisterTitle">Buat Akun Operin</h3>
+    <p class="modal-desc">Daftarkan identitas mahasiswa UI kamu (menggunakan email @ui.ac.id).</p>
+
+    <form action="{{ url_for('auth.register') }}" method="POST">
+      <div class="form-group">
+        <label class="form-label" for="regName">Nama Lengkap</label>
+        <input type="text" class="form-control" id="regName" name="full_name" placeholder="Contoh: Bintang Pratama" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="regNpm">NPM</label>
+        <input type="text" class="form-control" id="regNpm" name="npm" placeholder="Contoh: 2306123456" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="regFaculty">Fakultas / Angkatan</label>
+        <input type="text" class="form-control" id="regFaculty" name="faculty" placeholder="Contoh: Fakultas Ilmu Komputer 2023" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="regEmail">Email UI</label>
+        <input type="email" class="form-control" id="regEmail" name="email" placeholder="nama.mahasiswa@ui.ac.id" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="regPhone">Nomor HP / WhatsApp</label>
+        <input type="text" class="form-control" id="regPhone" name="phone" placeholder="0812-xxxx-xxxx">
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" data-close-modal="modalRegister">Batal</button>
+        <button type="submit" class="btn btn-primary">Daftar &amp; Masuk</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

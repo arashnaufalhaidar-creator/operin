@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 210" width="240" height="210">
+  <rect width="240" height="210" rx="14" fill="#EFF6FF"/>
+  <rect x="82" y="64" width="76" height="92" rx="18" fill="#14213D"/>
+           <path d="M98 64 C98 44, 142 44, 142 64" stroke="#4A85F6" stroke-width="8" fill="none"/>
+           <rect x="96" y="106" width="48" height="36" rx="8" fill="#4A85F6"/>
+           <rect x="108" y="84" width="24" height="6" rx="3" fill="#FBE94D"/>
+  <text x="120" y="190" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="600" fill="#475569">Tas Ransel Kanvas</text>
+</svg>

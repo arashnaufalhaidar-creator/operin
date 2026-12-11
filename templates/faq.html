@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}FAQ / Pusat Bantuan — Operin UI{% endblock %}
+
+{% block content %}
+<div class="centered-narrow-wrap">
+  <div class="page-header">
+    <div class="page-header-row">
+      <div class="page-title-group">
+        <a href="{{ url_for('products.beranda') }}" class="btn-back-circle" aria-label="Kembali ke Beranda">
+          <i class="ph ph-arrow-left"></i>
+        </a>
+        <div>
+          <h1 class="page-title">FAQ / Pusat Bantuan</h1>
+          <p class="page-subtitle">Pertanyaan umum seputar akun, pembelian, penjualan, dan keamanan di Operin.</p>
+        </div>
+      </div>
+
+      <button type="button"
+              class="btn btn-outline-danger btn-sm"
+              data-open-report="Pusat Bantuan"
+              data-report-label="Laporan dari Halaman FAQ">
+        <i class="ph ph-flag"></i>
+        Laporkan Masalah
+      </button>
+    </div>
+  </div>
+
+  <div style="margin-bottom:18px;">
+    <input type="text"
+           id="faqSearchInput"
+           class="form-control form-control-pill"
+           placeholder="Cari pertanyaan... (contoh: COD, QRIS, Wishlist, SSO)">
+  </div>
+
+  {% for group in faq_categories %}
+    <section class="faq-group" data-faq-group>
+      <h2 class="faq-group-title">
+        <i class="ph {{ group.icon }}" style="color:var(--blue);font-size:18px;"></i>
+        {{ group.title }}
+      </h2>
+
+      {% for item in group.questions %}
+        <div class="faq-item {% if loop.first and loop.index0 == 0 %}open{% endif %}">
+          <button type="button" class="faq-question">
+            <span>{{ item.q }}</span>
+            <i class="ph ph-caret-down faq-chevron"></i>
+          </button>
+          <div class="faq-answer">{{ item.a }}</div>
+        </div>
+      {% endfor %}
+    </section>
+  {% endfor %}
+
+  <div style="text-align:center;margin-top:24px;">
+    <a href="{{ url_for('products.beranda') }}" class="btn btn-primary">
+      <i class="ph ph-house"></i>
+      Kembali ke Beranda
+    </a>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/profil.js') }}"></script>
+{% endblock %}

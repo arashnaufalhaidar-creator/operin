@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 210" width="240" height="210">
+  <rect width="240" height="210" rx="14" fill="#EFF6FF"/>
+  <rect x="46" y="82" width="148" height="60" rx="10" fill="#14213D"/>
+           <rect x="58" y="94" width="16" height="12" rx="3" fill="#FBE94D"/>
+           <rect x="80" y="94" width="16" height="12" rx="3" fill="#FFFFFF"/>
+           <rect x="102" y="94" width="16" height="12" rx="3" fill="#FFFFFF"/>
+           <rect x="124" y="94" width="16" height="12" rx="3" fill="#FFFFFF"/>
+           <rect x="146" y="94" width="36" height="12" rx="3" fill="#D73266"/>
+           <rect x="78" y="116" width="84" height="12" rx="3" fill="#4A85F6"/>
+  <text x="120" y="190" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="600" fill="#475569">Keyboard Mekanikal</text>
+</svg>

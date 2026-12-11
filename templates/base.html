@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Operin — Jual Beli Barang Khusus Mahasiswa UI{% endblock %}</title>
+
+  {# Google Font Inter (PRD Bagian 8.2: satu-satunya font utama) #}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  {# Phosphor Icons (PRD Bagian 8.4) #}
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+  {# Stylesheet modular Operin #}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/variables.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/layout.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/pages.css') }}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+
+  {% block navbar %}
+    {% include "components/navbar.html" %}
+  {% endblock %}
+
+  {# Wadah Toast Notifikasi & Flash Message Flask #}
+  <div class="toast-container" id="toastContainer" aria-live="polite">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="toast toast-{{ category if category in ('success', 'error', 'info') else 'info' }}">
+            <i class="ph {% if category == 'success' %}ph-check-circle{% elif category == 'error' %}ph-warning-circle{% else %}ph-info{% endif %}"></i>
+            <span>{{ message }}</span>
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+  </div>
+
+  {% block page_shell %}
+    <main class="main-content">
+      <div class="container">
+        {% block content %}{% endblock %}
+      </div>
+    </main>
+  {% endblock %}
+
+  {% block footer %}
+    {% include "components/footer.html" %}
+  {% endblock %}
+
+  {# Modal Pelaporan Keamanan Global (PRD 4.2 Bantuan & Keamanan) #}
+  <div class="modal-backdrop" id="modalReport" role="dialog" aria-modal="true" aria-labelledby="modalReportTitle">
+    <div class="modal-dialog">
+      <h3 class="modal-title" id="modalReportTitle">Laporkan Masalah / Aktivitas Mencurigakan</h3>
+      <p class="modal-desc" id="reportTargetDesc">Bantu jaga keamanan komunitas mahasiswa UI di Operin.</p>
+      <form id="globalReportForm">
+        <input type="hidden" name="target_type" id="reportTargetType" value="Umum">
+        <input type="hidden" name="target_label" id="reportTargetLabel" value="Aktivitas Mencurigakan">
+        <div class="form-group">
+          <label class="form-label" for="reportReason">Alasan Pelaporan</label>
+          <select class="form-control" id="reportReason" name="reason" required>
+            <option value="">Pilih alasan...</option>
+            <option value="Barang tidak sesuai deskripsi">Barang tidak sesuai deskripsi</option>
+            <option value="Indikasi penipuan atau harga tidak wajar">Indikasi penipuan atau harga tidak wajar</option>
+            <option value="Perilaku tidak sopan di Chat">Perilaku tidak sopan di Chat</option>
+            <option value="Barang terlarang di lingkungan kampus">Barang terlarang di lingkungan kampus</option>
+            <option value="Lainnya">Lainnya</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="reportDetails">Keterangan Tambahan</label>
+          <textarea class="form-control" id="reportDetails" name="details" placeholder="Ceritakan kronologi singkat agar tim Operin bisa menindaklanjuti..."></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" data-close-modal="modalReport">Batal</button>
+          <button type="submit" class="btn btn-danger">Kirim Laporan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 210" width="240" height="210">
+  <rect width="240" height="210" rx="14" fill="#F1F5F9"/>
+  <rect x="64" y="58" width="112" height="74" rx="8" fill="#14213D"/>
+           <rect x="72" y="66" width="96" height="58" rx="4" fill="#4A85F6"/>
+           <path d="M48 136 H192 L182 148 H58 Z" fill="#94A3B8"/>
+  <text x="120" y="190" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="600" fill="#475569">MacBook Air M1</text>
+</svg>

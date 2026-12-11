@@ -1,0 +1,469 @@
+{% extends "base.html" %}
+
+{% block title %}Profil Pengguna — Operin UI{% endblock %}
+
+{% block content %}
+{# Banner Profil Gradient Navy -> Biru (profil.png) #}
+<section class="profile-banner">
+  <div class="profile-banner-left">
+    <div class="avatar" style="width:76px;height:76px;font-size:30px;background:rgba(255,255,255,0.16);border:2.5px solid rgba(255,255,255,0.65);">
+      {% if current_user.avatar_url %}
+        <img src="{{ current_user.avatar_url }}" alt="{{ current_user.full_name }}">
+      {% else %}
+        {{ current_user.full_name | initials }}
+      {% endif %}
+    </div>
+
+    <div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <h1 style="font-size:24px;font-weight:800;">{{ current_user.full_name }}</h1>
+        <span style="background:rgba(255,255,255,0.18);padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;">
+          Terverifikasi
+        </span>
+      </div>
+      <div style="font-size:13px;color:rgba(255,255,255,0.82);margin-top:4px;">
+        NPM: {{ current_user.npm }} &bull; {{ current_user.faculty }}
+      </div>
+
+      <div class="profile-stats-row">
+        <div class="profile-stat">
+          <strong>{{ my_products | length }}</strong>
+          <span>Barang Dijual</span>
+        </div>
+        <div class="profile-stat">
+          <strong>{{ sold_count }}</strong>
+          <span>Barang Terjual</span>
+        </div>
+        <div class="profile-stat">
+          <strong>{{ current_user.rating }}</strong>
+          <span>Rating Penjual</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <button type="button" class="btn btn-outline" style="color:var(--blue);font-weight:700;" data-open-modal="modalEditProfile">
+    Edit Profil
+  </button>
+</section>
+
+<div class="profile-grid">
+  {# Menu Sidebar Profil (PRD 3.12) #}
+  <aside class="profile-sidebar">
+    <a href="{{ url_for('profile.profil', tab='akun') }}" class="profile-menu-item {% if active_tab == 'akun' %}active{% endif %}">
+      <i class="ph ph-shield-check"></i> Akun &amp; Keamanan
+    </a>
+    <a href="{{ url_for('profile.profil', tab='pesanan') }}" class="profile-menu-item {% if active_tab == 'pesanan' %}active{% endif %}">
+      <i class="ph ph-receipt"></i> Pesanan Saya
+    </a>
+    <a href="{{ url_for('profile.profil', tab='barang') }}" class="profile-menu-item {% if active_tab == 'barang' %}active{% endif %}">
+      <i class="ph ph-package"></i> Barang Saya
+    </a>
+    <a href="{{ url_for('profile.profil', tab='wishlist') }}" class="profile-menu-item {% if active_tab == 'wishlist' %}active{% endif %}">
+      <i class="ph ph-heart"></i> Wishlist &amp; Keranjang
+    </a>
+    <a href="{{ url_for('profile.profil', tab='pengaturan') }}" class="profile-menu-item {% if active_tab == 'pengaturan' %}active{% endif %}">
+      <i class="ph ph-gear"></i> Pengaturan
+    </a>
+    <button type="button" class="profile-menu-item danger" data-open-modal="modalLogout">
+      <i class="ph ph-sign-out"></i> Keluar
+    </button>
+  </aside>
+
+  {# Konten Tab Aktif #}
+  <section class="card card-pad">
+
+    {% if active_tab == 'akun' %}
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+        <h2 style="font-size:18px;font-weight:700;">Akun &amp; Keamanan</h2>
+        <button type="button" class="btn btn-outline btn-sm" id="btnChangePasswordSim">
+          <i class="ph ph-lock-key"></i> Ganti Password
+        </button>
+      </div>
+
+      <div class="profile-kv-row">
+        <span class="profile-kv-label">Nama Lengkap</span>
+        <span class="profile-kv-value">{{ current_user.full_name }}</span>
+      </div>
+      <div class="profile-kv-row">
+        <span class="profile-kv-label">NPM</span>
+        <span class="profile-kv-value">{{ current_user.npm }}</span>
+      </div>
+      <div class="profile-kv-row">
+        <span class="profile-kv-label">Fakultas / Jurusan</span>
+        <span class="profile-kv-value">{{ current_user.faculty }}</span>
+      </div>
+      <div class="profile-kv-row">
+        <span class="profile-kv-label">Email</span>
+        <span class="profile-kv-value">{{ current_user.email }}</span>
+      </div>
+      <div class="profile-kv-row">
+        <span class="profile-kv-label">Nomor HP</span>
+        <span class="profile-kv-value">{{ current_user.phone }}</span>
+      </div>
+      <div class="profile-kv-row">
+        <span class="profile-kv-label">Status Verifikasi</span>
+        <span class="badge-verified">Terverifikasi</span>
+      </div>
+      <div class="profile-kv-row">
+        <span class="profile-kv-label">Verifikasi KTP / KTM UI</span>
+        <span class="badge-verified">Terverifikasi</span>
+      </div>
+      <div class="profile-kv-row" style="border-bottom:none;">
+        <span class="profile-kv-label">Bio</span>
+        <span class="profile-kv-value" style="max-width:460px;">{{ current_user.bio or '-' }}</span>
+      </div>
+
+      {# Pusat Bantuan & Keamanan (profil.png) #}
+      <div id="panduan-keamanan" style="margin-top:28px;padding-top:20px;border-top:1px solid var(--border);">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+          <h3 style="font-size:16px;font-weight:700;">Pusat Bantuan &amp; Keamanan</h3>
+          <button type="button"
+                  class="btn btn-outline-danger btn-sm"
+                  data-open-report="Keamanan"
+                  data-report-label="Laporan Keamanan Pengguna">
+            <i class="ph ph-flag"></i>
+            Laporkan Masalah / Akun
+          </button>
+        </div>
+
+        <div class="help-cards-grid" id="hubungi-kami">
+          <div class="help-mini-card active" onclick="document.getElementById('profileFaqSearch').focus()">
+            <div class="help-mini-icon"><i class="ph ph-shield-check"></i></div>
+            <div style="font-weight:700;font-size:14px;margin-bottom:4px;">Panduan Keamanan</div>
+            <div style="font-size:12px;color:var(--text-secondary);">Tips bertransaksi aman &amp; FAQ</div>
+          </div>
+
+          <a href="{{ url_for('profile.profil', tab='pengaturan') }}" class="help-mini-card">
+            <div class="help-mini-icon"><i class="ph ph-lock-simple"></i></div>
+            <div style="font-weight:700;font-size:14px;margin-bottom:4px;">Privasi &amp; Data</div>
+            <div style="font-size:12px;color:var(--text-secondary);">Kelola data pribadi Anda</div>
+          </a>
+
+          <div class="help-mini-card" data-open-report="Hubungi Kami" data-report-label="Bantuan Support Operin">
+            <div class="help-mini-icon"><i class="ph ph-headset"></i></div>
+            <div style="font-weight:700;font-size:14px;margin-bottom:4px;">Hubungi Kami</div>
+            <div style="font-size:12px;color:var(--text-secondary);">Butuh bantuan? Hubungi tim support</div>
+          </div>
+        </div>
+
+        <h3 style="font-size:16px;font-weight:700;margin-bottom:10px;">FAQ &amp; Panduan Keamanan</h3>
+        <input type="text"
+               id="profileFaqSearch"
+               class="form-control form-control-pill"
+               placeholder="Cari pertanyaan..."
+               style="margin-bottom:14px;">
+
+        <div class="faq-group" data-faq-group>
+          <div class="faq-group-title">Cara Menghindari Penipuan</div>
+          <div class="faq-item">
+            <button type="button" class="faq-question">
+              <span>Tanda-tanda penjual/pembeli mencurigakan</span>
+              <i class="ph ph-caret-down faq-chevron"></i>
+            </button>
+            <div class="faq-answer">
+              Waspadai akun yang mendesak transfer di luar alur Operin, harga jauh di bawah pasaran tanpa penjelasan logis, atau menolak pertemuan COD di area ramai kampus UI.
+            </div>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-question">
+              <span>Langkah aman bertransaksi COD</span>
+              <i class="ph ph-caret-down faq-chevron"></i>
+            </button>
+            <div class="faq-answer">
+              Pilih titik temu publik seperti Balairung, Perpustakaan Pusat UI (Crystal of Knowledge), Fasilkom, atau Stasiun UI pada jam ramai. Cek kondisi fisik barang sebelum membayar.
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-group" data-faq-group>
+          <div class="faq-group-title">Menjaga Privasi &amp; Data Pribadi</div>
+          <div class="faq-item">
+            <button type="button" class="faq-question">
+              <span>Data apa yang sebaiknya tidak dibagikan?</span>
+              <i class="ph ph-caret-down faq-chevron"></i>
+            </button>
+            <div class="faq-answer">
+              Jangan membagikan kata sandi SSO UI, kode OTP, foto KTM/KTP secara bebas di ruang chat, maupun alamat kamar kos secara rinci kepada orang yang belum dikenal.
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-group" data-faq-group>
+          <div class="faq-group-title">Mengenali Akun/Produk Mencurigakan</div>
+          <div class="faq-item">
+            <button type="button" class="faq-question">
+              <span>Ciri-ciri akun mencurigakan</span>
+              <i class="ph ph-caret-down faq-chevron"></i>
+            </button>
+            <div class="faq-answer">
+              Akun yang meminta pembayaran via tautan asing, mengirim pesan spam, atau menjual barang terlarang di lingkungan kampus dapat segera kamu laporkan melalui tombol Laporkan Masalah.
+            </div>
+          </div>
+        </div>
+      </div>
+
+    {% elif active_tab == 'pesanan' %}
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+        <h2 style="font-size:18px;font-weight:700;">Pesanan Saya</h2>
+        <a href="{{ url_for('transactions.transaksi_list') }}" class="section-link">Buka Halaman Transaksi</a>
+      </div>
+
+      {% if my_orders %}
+        <div class="tx-list">
+          {% for order in my_orders %}
+            <div class="tx-card" style="padding:14px 16px;">
+              <div class="tx-left">
+                <img src="{{ order.product_image }}" alt="{{ order.product_title }}" class="tx-thumb" style="width:52px;height:52px;">
+                <div>
+                  <div style="font-weight:700;">{{ order.product_title }}</div>
+                  <div style="font-size:12px;color:var(--text-secondary);">{{ order.display_date }} &bull; {{ order.status }}</div>
+                </div>
+              </div>
+              <div class="tx-right">
+                <div class="product-price" style="margin:0;">{{ order.total_price | rupiah }}</div>
+                {% if order.status == 'Menunggu Pembayaran' %}
+                  <a href="{{ url_for('transactions.pembayaran', order_id=order.id) }}" class="btn btn-primary btn-sm">Bayar</a>
+                {% endif %}
+                <a href="{{ url_for('transactions.detail_transaksi', order_id=order.id) }}" class="btn btn-outline btn-sm">Detail</a>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p style="color:var(--text-secondary);">Belum ada pesanan.</p>
+      {% endif %}
+
+    {% elif active_tab == 'barang' %}
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px;">
+        <h2 style="font-size:18px;font-weight:700;">Barang Saya ({{ my_products | length }})</h2>
+        <a href="{{ url_for('products.jual_barang') }}" class="btn btn-primary btn-sm">
+          <i class="ph ph-plus"></i> Tambah Barang
+        </a>
+      </div>
+
+      {% if my_products %}
+        <div class="tx-list">
+          {% for p in my_products %}
+            <div class="tx-card" style="padding:14px 16px;">
+              <div class="tx-left">
+                <img src="{{ p.image_url }}" alt="{{ p.title }}" class="tx-thumb" style="width:54px;height:54px;">
+                <div>
+                  <div style="font-weight:700;">{{ p.title }}</div>
+                  <div style="font-size:12px;color:var(--text-secondary);">
+                    {{ p.category }} &bull; {{ p.condition }} &bull; {{ p.cod_location }}
+                  </div>
+                </div>
+              </div>
+
+              <div class="tx-right">
+                <div class="product-price" style="margin:0;">{{ p.price | rupiah }}</div>
+                <a href="{{ url_for('products.detail_produk', product_id=p.id) }}" class="btn btn-outline btn-sm">Lihat</a>
+                <button type="button"
+                        class="btn btn-secondary btn-sm"
+                        data-edit-product="{{ p.id }}"
+                        data-p-title="{{ p.title }}"
+                        data-p-price="{{ p.price }}"
+                        data-p-condition="{{ p.condition }}"
+                        data-p-location="{{ p.cod_location }}"
+                        data-p-desc="{{ p.description }}">
+                  Edit
+                </button>
+                <form action="{{ url_for('profile.delete_my_product', product_id=p.id) }}"
+                      method="POST"
+                      onsubmit="return confirm('Hapus barang {{ p.title }} dari Operin?')">
+                  <button type="submit" class="btn btn-outline-danger btn-sm">Hapus</button>
+                </form>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state">
+          <h3>Belum ada barang yang dijual</h3>
+          <p>Pasang barang bekas berkualitasmu sekarang!</p>
+          <a href="{{ url_for('products.jual_barang') }}" class="btn btn-primary">Mulai Jual Barang</a>
+        </div>
+      {% endif %}
+
+    {% elif active_tab == 'wishlist' %}
+      <h2 style="font-size:18px;font-weight:700;margin-bottom:16px;">Wishlist &amp; Keranjang</h2>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+        <div class="card card-pad" style="background:var(--bg-surface);">
+          <div style="font-size:28px;font-weight:800;color:var(--magenta);">{{ wishlist_items | length }}</div>
+          <div style="font-weight:700;margin:4px 0;">Produk di Wishlist</div>
+          <p style="font-size:13px;color:var(--text-secondary);margin-bottom:14px;">Simpan barang favorit yang masih kamu pertimbangkan.</p>
+          <a href="{{ url_for('cart_wishlist.wishlist') }}" class="btn btn-primary btn-sm">Buka Wishlist</a>
+        </div>
+
+        <div class="card card-pad" style="background:var(--bg-surface);">
+          <div style="font-size:28px;font-weight:800;color:var(--blue);">{{ cart_items | length }}</div>
+          <div style="font-weight:700;margin:4px 0;">Produk di Keranjang</div>
+          <p style="font-size:13px;color:var(--text-secondary);margin-bottom:14px;">Lanjutkan barang pilihanmu menuju Checkout.</p>
+          <a href="{{ url_for('cart_wishlist.keranjang') }}" class="btn btn-secondary btn-sm">Buka Keranjang</a>
+        </div>
+      </div>
+
+    {% elif active_tab == 'pengaturan' %}
+      <h2 style="font-size:18px;font-weight:700;margin-bottom:6px;">Pengaturan</h2>
+      <p style="font-size:13px;color:var(--text-secondary);margin-bottom:14px;">Perubahan pengaturan langsung tersimpan otomatis ke akunmu.</p>
+
+      <div class="toggle-row">
+        <div>
+          <div style="font-weight:600;">Notifikasi Chat</div>
+          <div style="font-size:12px;color:var(--text-secondary);">Terima pemberitahuan saat ada pesan baru dari pembeli/penjual.</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" data-setting-toggle="setting_chat_notif" {% if current_user.setting_chat_notif %}checked{% endif %}>
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="toggle-row">
+        <div>
+          <div style="font-weight:600;">Privasi Profil Publik</div>
+          <div style="font-size:12px;color:var(--text-secondary);">Izinkan mahasiswa UI lain melihat daftar barang dan ulasanmu.</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" data-setting-toggle="setting_profile_public" {% if current_user.setting_profile_public %}checked{% endif %}>
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="toggle-row">
+        <div>
+          <div style="font-weight:600;">Tampilkan Nomor HP</div>
+          <div style="font-size:12px;color:var(--text-secondary);">Tampilkan nomor HP pada halaman Profil Penjual untuk komunikasi cepat.</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" data-setting-toggle="setting_show_phone" {% if current_user.setting_show_phone %}checked{% endif %}>
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="toggle-row">
+        <div>
+          <div style="font-weight:600;">Terima Pembayaran QRIS / E-Wallet</div>
+          <div style="font-size:12px;color:var(--text-secondary);">Aktifkan opsi QRIS saat mahasiswa lain membeli barangmu.</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" data-setting-toggle="setting_qris" {% if current_user.setting_qris %}checked{% endif %}>
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="toggle-row" style="border-bottom:none;">
+        <div>
+          <div style="font-weight:600;">Terima Pembayaran COD (Kampus UI)</div>
+          <div style="font-size:12px;color:var(--text-secondary);">Aktifkan transaksi bayar di tempat saat bertemu di lingkungan UI.</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" data-setting-toggle="setting_cod" {% if current_user.setting_cod %}checked{% endif %}>
+          <span class="slider"></span>
+        </label>
+      </div>
+    {% endif %}
+  </section>
+</div>
+
+{# Modal Edit Profil (edit-profile-modal.png) #}
+<div class="modal-backdrop" id="modalEditProfile" role="dialog" aria-modal="true" aria-labelledby="modalEditProfileTitle">
+  <div class="modal-dialog">
+    <h3 class="modal-title" id="modalEditProfileTitle">Edit Profil</h3>
+    <form action="{{ url_for('profile.edit_profil') }}" method="POST" enctype="multipart/form-data" style="margin-top:14px;">
+      <div class="form-group">
+        <label class="form-label" for="editFullName">Nama Lengkap</label>
+        <input type="text" class="form-control" id="editFullName" name="full_name" value="{{ current_user.full_name }}" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="editNpm">NPM</label>
+        <input type="text" class="form-control" id="editNpm" name="npm" value="{{ current_user.npm }}" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="editFaculty">Fakultas / Jurusan</label>
+        <input type="text" class="form-control" id="editFaculty" name="faculty" value="{{ current_user.faculty }}" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="editBio">Bio Singkat</label>
+        <textarea class="form-control" id="editBio" name="bio" rows="3">{{ current_user.bio }}</textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Foto Profil</label>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <span class="avatar" style="width:44px;height:44px;background:var(--blue-soft);color:var(--blue);">
+            {{ current_user.full_name | initials }}
+          </span>
+          <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+            Ganti Foto
+            <input type="file" name="avatar_photo" accept="image/*" style="display:none;">
+          </label>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" data-close-modal="modalEditProfile">Batal</button>
+        <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{# Modal Edit Barang Saya #}
+<div class="modal-backdrop" id="modalEditProduct" role="dialog" aria-modal="true" aria-labelledby="modalEditProductTitle">
+  <div class="modal-dialog">
+    <h3 class="modal-title" id="modalEditProductTitle">Edit Barang Saya</h3>
+    <form id="editProductForm" method="POST" style="margin-top:14px;">
+      <div class="form-group">
+        <label class="form-label" for="epTitle">Nama Barang</label>
+        <input type="text" class="form-control" id="epTitle" name="title" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="epPrice">Harga (Rp)</label>
+        <input type="number" class="form-control" id="epPrice" name="price" min="1000" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="epCondition">Kondisi</label>
+        <select class="form-control" id="epCondition" name="condition">
+          {% for cond in CONDITIONS %}
+            <option value="{{ cond }}">{{ cond }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="epLocation">Lokasi COD</label>
+        <select class="form-control" id="epLocation" name="cod_location">
+          {% for loc in COD_LOCATIONS %}
+            <option value="{{ loc }}">{{ loc }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="epDesc">Deskripsi</label>
+        <textarea class="form-control" id="epDesc" name="description" rows="3" required></textarea>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" data-close-modal="modalEditProduct">Batal</button>
+        <button type="submit" class="btn btn-primary">Simpan</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{# Modal Konfirmasi Logout (PRD 3.12.h) #}
+<div class="modal-backdrop" id="modalLogout" role="dialog" aria-modal="true" aria-labelledby="modalLogoutTitle">
+  <div class="modal-dialog">
+    <h3 class="modal-title" id="modalLogoutTitle">Keluar dari Operin?</h3>
+    <p class="modal-desc">Sesi login akun SSO UI kamu akan diakhiri dan kamu akan diarahkan kembali ke halaman Login.</p>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-outline" data-close-modal="modalLogout">Batal</button>
+      <form action="{{ url_for('auth.logout') }}" method="POST">
+        <button type="submit" class="btn btn-danger">Ya, Keluar</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/profil.js') }}"></script>
+{% endblock %}

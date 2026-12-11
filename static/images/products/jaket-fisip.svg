@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 210" width="240" height="210">
+  <rect width="240" height="210" rx="14" fill="#EFF6FF"/>
+  <path d="M84 60 L106 54 H134 L156 60 L176 92 L156 106 L146 92 V156 H94 V92 L84 106 L64 92 Z" fill="#14213D"/>
+           <line x1="120" y1="56" x2="120" y2="156" stroke="#FBE94D" stroke-width="4"/>
+           <rect x="128" y="84" width="12" height="12" rx="3" fill="#FBE94D"/>
+  <text x="120" y="190" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="600" fill="#475569">Jaket FISIP</text>
+</svg>

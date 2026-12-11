@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 210" width="240" height="210">
+  <rect width="240" height="210" rx="14" fill="#FFF1F5"/>
+  <path d="M56 126 C64 96, 86 92, 102 104 C118 116, 144 114, 174 124 C184 127, 186 142, 176 144 H58 C52 144, 52 134, 56 126 Z" fill="#D73266"/>
+           <rect x="52" y="140" width="134" height="12" rx="6" fill="#14213D"/>
+           <path d="M88 112 L104 122 M100 108 L116 118" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+  <text x="120" y="190" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="600" fill="#475569">Sepatu Lari</text>
+</svg>

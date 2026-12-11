@@ -1,0 +1,35 @@
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand-title">Operin</div>
+        <p class="footer-desc">
+          Platform jual beli barang khusus mahasiswa Universitas Indonesia.
+          Barang berkualitas, harga terjangkau, langsung dari sesama mahasiswa.
+        </p>
+      </div>
+
+      <div>
+        <div class="footer-col-title">Navigasi</div>
+        <ul class="footer-links">
+          <li><a href="{{ url_for('products.beranda') }}">Beranda</a></li>
+          <li><a href="{{ url_for('products.jelajah') }}">Jelajah</a></li>
+          <li><a href="{{ url_for('products.jual_barang') }}">Jual Barang</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <div class="footer-col-title">Bantuan</div>
+        <ul class="footer-links">
+          <li><a href="{{ url_for('help_faq.faq_page') }}">FAQ / Pusat Bantuan</a></li>
+          <li><a href="{{ url_for('profile.profil', tab='akun') }}#panduan-keamanan">Panduan Keamanan</a></li>
+          <li><a href="{{ url_for('profile.profil', tab='akun') }}#hubungi-kami">Hubungi Kami</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      &copy; 2026 Operin. Semua hak dilindungi.
+    </div>
+  </div>
+</footer>

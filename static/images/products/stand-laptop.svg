@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 210" width="240" height="210">
+  <rect width="240" height="210" rx="14" fill="#FEF9C3"/>
+  <path d="M68 144 L152 84" stroke="#14213D" stroke-width="10" stroke-linecap="round"/>
+           <path d="M68 144 H172" stroke="#4A85F6" stroke-width="10" stroke-linecap="round"/>
+           <path d="M136 96 V144" stroke="#64748B" stroke-width="8" stroke-linecap="round"/>
+  <text x="120" y="190" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="600" fill="#475569">Stand Laptop</text>
+</svg>

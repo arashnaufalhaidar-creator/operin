@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 210" width="240" height="210">
+  <rect width="240" height="210" rx="14" fill="#ECFDF5"/>
+  <rect x="54" y="74" width="132" height="24" rx="8" fill="#4A85F6"/>
+           <rect x="54" y="102" width="132" height="24" rx="8" fill="#2D6A4F"/>
+           <rect x="54" y="130" width="132" height="24" rx="8" fill="#14213D"/>
+  <text x="120" y="190" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="600" fill="#475569">Kasur Lipat Single</text>
+</svg>
