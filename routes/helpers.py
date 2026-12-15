@@ -6,7 +6,6 @@ import os
 import uuid
 from functools import wraps
 from flask import session, redirect, url_for, request, jsonify, flash
-from werkzeug.utils import secure_filename
 
 import config
 from database import get_db
@@ -60,16 +59,18 @@ def allowed_image_file(filename):
 
 
 def save_uploaded_image(file_storage):
-    """Menyimpan gambar unggahan ke static/uploads/ dan mengembalikan URL relatifnya."""
+    """Menyimpan gambar unggahan ke folder upload aktif dan mengembalikan URL relatifnya."""
     if not file_storage or not file_storage.filename:
         return None
     if not allowed_image_file(file_storage.filename):
         return None
     os.makedirs(config.UPLOAD_FOLDER, exist_ok=True)
-    ext = secure_filename(file_storage.filename).rsplit(".", 1)[1].lower()
+    ext = file_storage.filename.rsplit(".", 1)[1].lower()
     unique_name = f"{uuid.uuid4().hex[:12]}.{ext}"
     save_path = os.path.join(config.UPLOAD_FOLDER, unique_name)
     file_storage.save(save_path)
+    if config.USE_TMP_STORAGE:
+        return f"/uploads/{unique_name}"
     return f"/static/uploads/{unique_name}"
 
 

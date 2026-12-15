@@ -6,7 +6,8 @@ Cara menjalankan secara lokal:
 Lalu buka http://127.0.0.1:5000 di browser.
 """
 
-from flask import Flask
+import os
+from flask import Flask, send_from_directory
 
 import config
 from database import init_db, get_db, close_db
@@ -16,7 +17,11 @@ from routes.helpers import get_current_user, format_rupiah, get_initials
 
 def create_app():
     """Application factory agar mudah diuji dan dimodifikasi."""
-    app = Flask(__name__)
+    app = Flask(
+        __name__,
+        static_folder=os.path.join(config.BASE_DIR, "static"),
+        template_folder=os.path.join(config.BASE_DIR, "templates"),
+    )
     app.config["SECRET_KEY"] = config.SECRET_KEY
     app.config["MAX_CONTENT_LENGTH"] = config.MAX_CONTENT_LENGTH
 
@@ -26,6 +31,11 @@ def create_app():
 
     # Daftarkan seluruh blueprint fitur
     register_blueprints(app)
+
+    # Sajikan file unggahan dari UPLOAD_FOLDER (penting saat berjalan di /tmp Vercel)
+    @app.route("/uploads/<path:filename>")
+    def uploaded_file(filename):
+        return send_from_directory(config.UPLOAD_FOLDER, filename)
 
     # Template filters yang sering dipakai di HTML
     app.jinja_env.filters["rupiah"] = format_rupiah

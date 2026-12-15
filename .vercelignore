@@ -1,0 +1,9 @@
+__pycache__/
+*.py[cod]
+.DS_Store
+screenshots/
+PRD.md
+operin.db
+operin.db-wal
+operin.db-shm
+static/uploads/*

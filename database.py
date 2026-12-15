@@ -5,21 +5,90 @@ agar aplikasi langsung siap dipakai dan diuji.
 """
 
 import os
+import shutil
 import sqlite3
+import threading
+import uuid
 from datetime import datetime, timedelta
 from flask import g
 from werkzeug.security import generate_password_hash
 
 import config
 
+_init_lock = threading.Lock()
+_initialized_db_path = None
+
+
+def _connect(db_path=None):
+    """Membuka koneksi SQLite dengan pragma foreign_keys dan busy_timeout."""
+    target_path = db_path or config.DATABASE_PATH
+    conn = sqlite3.connect(target_path, timeout=15.0)
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys = ON")
+    conn.execute("PRAGMA busy_timeout = 5000")
+    return conn
+
+
+def _prepare_storage():
+    """
+    Menyiapkan direktori SQLite & upload.
+    Saat mode temporary storage (Vercel /tmp), menyalin basis data seed bawaan
+    jika tersedia dan file temporary belum dibuat.
+    """
+    db_path = os.path.abspath(config.DATABASE_PATH)
+    db_dir = os.path.dirname(db_path)
+    if db_dir:
+        os.makedirs(db_dir, exist_ok=True)
+    os.makedirs(config.UPLOAD_FOLDER, exist_ok=True)
+
+    if config.USE_TMP_STORAGE and not os.path.exists(db_path):
+        bundled_path = os.path.abspath(config.BUNDLED_DATABASE_PATH)
+        if os.path.isfile(bundled_path) and bundled_path != db_path:
+            tmp_copy = os.path.join(db_dir, f".operin-init-{uuid.uuid4().hex}.db")
+            try:
+                shutil.copyfile(bundled_path, tmp_copy)
+                os.chmod(tmp_copy, 0o644)
+                os.replace(tmp_copy, db_path)
+            except OSError:
+                if os.path.exists(tmp_copy):
+                    try:
+                        os.remove(tmp_copy)
+                    except OSError:
+                        pass
+
+
+def _remove_db_files(db_path):
+    """Menghapus file SQLite beserta sidecar WAL/SHM saat pemulihan DB temporary."""
+    for suffix in ("", "-wal", "-shm"):
+        candidate = f"{db_path}{suffix}"
+        if os.path.exists(candidate):
+            try:
+                os.remove(candidate)
+            except OSError:
+                pass
+
+
+def ensure_db_ready():
+    """
+    Memastikan basis data SQLite sudah terinisialisasi sebelum query dijalankan.
+    Aman terhadap cold start maupun pembersihan direktori /tmp di Vercel.
+    """
+    global _initialized_db_path
+    db_path = os.path.abspath(config.DATABASE_PATH)
+    if _initialized_db_path == db_path and os.path.exists(db_path):
+        return
+    with _init_lock:
+        if _initialized_db_path == db_path and os.path.exists(db_path):
+            return
+        _init_db_unlocked()
+        _initialized_db_path = db_path
+
 
 def get_db():
     """Membuka koneksi SQLite per-request dengan Row factory (akses kolom via nama)."""
+    ensure_db_ready()
     if "db" not in g:
-        conn = sqlite3.connect(config.DATABASE_PATH)
-        conn.row_factory = sqlite3.Row
-        conn.execute("PRAGMA foreign_keys = ON")
-        g.db = conn
+        g.db = _connect()
     return g.db
 
 
@@ -32,12 +101,37 @@ def close_db(e=None):
 
 def init_db():
     """Membuat seluruh tabel SQLite jika belum ada dan mengisi data awal bila kosong."""
-    os.makedirs(config.UPLOAD_FOLDER, exist_ok=True)
-    conn = sqlite3.connect(config.DATABASE_PATH)
-    conn.row_factory = sqlite3.Row
-    conn.execute("PRAGMA foreign_keys = ON")
+    global _initialized_db_path
+    with _init_lock:
+        _init_db_unlocked()
+        _initialized_db_path = os.path.abspath(config.DATABASE_PATH)
 
-    conn.executescript(
+
+def _init_db_unlocked():
+    """Implementasi internal inisialisasi SQLite (dipanggil di bawah _init_lock)."""
+    _prepare_storage()
+    db_path = os.path.abspath(config.DATABASE_PATH)
+
+    try:
+        _apply_schema_and_seed(db_path)
+    except sqlite3.DatabaseError:
+        if not config.USE_TMP_STORAGE:
+            raise
+        # Jika salinan temporary rusak/tidak lengkap, buat ulang bersih di /tmp
+        _remove_db_files(db_path)
+        _apply_schema_and_seed(db_path)
+
+
+def _apply_schema_and_seed(db_path):
+    """Menerapkan skema tabel SQLite dan mengisi seed awal jika tabel users masih kosong."""
+    conn = _connect(db_path)
+    try:
+        try:
+            conn.execute("PRAGMA journal_mode = WAL")
+        except sqlite3.OperationalError:
+            pass
+
+        conn.executescript(
         """
         CREATE TABLE IF NOT EXISTS users (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -209,15 +303,16 @@ def init_db():
             FOREIGN KEY (reporter_id) REFERENCES users (id) ON DELETE CASCADE
         );
         """
-    )
+        )
 
-    # Cek apakah sudah ada data user; jika kosong, isi seed data sesuai mockup
-    user_count = conn.execute("SELECT COUNT(*) FROM users").fetchone()[0]
-    if user_count == 0:
-        _seed_initial_data(conn)
+        # Cek apakah sudah ada data user; jika kosong, isi seed data sesuai mockup
+        user_count = conn.execute("SELECT COUNT(*) FROM users").fetchone()[0]
+        if user_count == 0:
+            _seed_initial_data(conn)
 
-    conn.commit()
-    conn.close()
+        conn.commit()
+    finally:
+        conn.close()
 
 
 def _seed_initial_data(conn):

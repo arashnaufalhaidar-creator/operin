@@ -5,15 +5,33 @@ atau mengganti lokasi basis data dan folder unggahan.
 """
 
 import os
+import tempfile
 
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
+
+# Deteksi lingkungan serverless / read-only filesystem (seperti Vercel)
+IS_VERCEL = bool(os.environ.get("VERCEL") or os.environ.get("VERCEL_ENV"))
+FORCE_TMP_STORAGE = os.environ.get("OPERIN_USE_TMP_DB", "").lower() in ("1", "true", "yes")
+USE_TMP_STORAGE = IS_VERCEL or FORCE_TMP_STORAGE or not os.access(BASE_DIR, os.W_OK)
+
+TMP_STORAGE_DIR = os.path.join(tempfile.gettempdir(), "operin")
+BUNDLED_DATABASE_PATH = os.path.join(BASE_DIR, "operin.db")
 
 # Kunci rahasia sesi Flask (ganti dengan environment variable saat produksi)
 SECRET_KEY = os.environ.get("OPERIN_SECRET_KEY", "operin-ui-dev-secret-key-2026")
 
 # Lokasi file SQLite dan folder upload foto produk
-DATABASE_PATH = os.path.join(BASE_DIR, "operin.db")
-UPLOAD_FOLDER = os.path.join(BASE_DIR, "static", "uploads")
+# Pada Vercel (filesystem read-only), penyimpanan sementara diarahkan ke /tmp/operin
+DATABASE_PATH = os.environ.get("OPERIN_DATABASE_PATH") or (
+    os.path.join(TMP_STORAGE_DIR, "operin.db")
+    if USE_TMP_STORAGE
+    else BUNDLED_DATABASE_PATH
+)
+UPLOAD_FOLDER = os.environ.get("OPERIN_UPLOAD_FOLDER") or (
+    os.path.join(TMP_STORAGE_DIR, "uploads")
+    if USE_TMP_STORAGE
+    else os.path.join(BASE_DIR, "static", "uploads")
+)
 MAX_CONTENT_LENGTH = 10 * 1024 * 1024  # 10 MB maks total unggahan
 ALLOWED_IMAGE_EXTENSIONS = {"png", "jpg", "jpeg", "webp", "gif"}
 

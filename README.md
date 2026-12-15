@@ -71,3 +71,16 @@ operin/
 - **Menambah kategori atau lokasi COD kampus UI**: edit list `CATEGORIES` atau `COD_LOCATIONS` di `config.py`.
 - **Mengubah bobot Rekomendasi Untukmu**: edit dictionary `ACTIVITY_WEIGHTS` di `services/recommendation.py`.
 - **Mereset ulang basis data ke kondisi awal**: hapus file `operin.db` lalu jalankan kembali `python3 app.py`.
+
+---
+
+## Deploy Demo di Vercel (SQLite Temporary)
+
+Aplikasi ini sudah dikonfigurasi agar dapat langsung dideploy ke **Vercel** (zero-config Flask dengan entry point `app.py`):
+
+- **Deteksi Otomatis Vercel**: Saat variabel lingkungan `VERCEL` / `VERCEL_ENV` terdeteksi (atau filesystem proyek bersifat *read-only*), SQLite dan folder unggahan otomatis diarahkan ke direktori sementara `/tmp/operin/operin.db` dan `/tmp/operin/uploads/`.
+- **Inisialisasi & Seed Otomatis**: Saat *cold start* atau ketika `/tmp` direset oleh Vercel, tabel dan data demo awal otomatis dibuat ulang tanpa error *read-only filesystem*.
+- **Sifat Data Temporary**: Karena penyimpanan berada di `/tmp` serverless instance, perubahan data selama demo bersifat sementara (ephemeral) dan dapat kembali ke data seed awal saat instance baru dibuat.
+- **Environment Variables Opsional**:
+  - `OPERIN_SECRET_KEY`: kunci rahasia sesi Flask (disarankan diisi di Vercel Project Settings).
+  - `OPERIN_USE_TMP_DB=1`: untuk menyimulasikan mode SQLite temporary (`/tmp`) saat pengujian lokal.
